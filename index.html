@@ -360,146 +360,6 @@ footer .logo img{height:38px}
   color:rgba(244,244,245,.78);
 }
 .cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
-
-/* DEMO AGENDA PREMIUM */
-.demo-wrap{position:relative}
-.demo-wrap::before{
-  content:"";
-  position:absolute;
-  inset:-1px;
-  border-radius:26px;
-  padding:1px;
-  background:linear-gradient(155deg,rgba(243,213,155,.45),rgba(255,255,255,.06) 45%,rgba(212,164,85,.22));
-  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
-  -webkit-mask-composite:xor;
-  mask-composite:exclude;
-  pointer-events:none;
-}
-.demo{
-  position:relative;
-  background:linear-gradient(180deg,rgba(14,14,18,.68),rgba(8,8,12,.76));
-  backdrop-filter:blur(18px);
-  -webkit-backdrop-filter:blur(18px);
-  border-radius:24px;
-  padding:20px;
-  box-shadow:0 40px 90px -35px rgba(0,0,0,.9),0 0 50px -24px rgba(212,164,85,.18);
-}
-.demo-top{
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding-bottom:16px;
-  margin-bottom:14px;
-  border-bottom:1px solid var(--line);
-}
-.demo-title{display:flex;flex-direction:column;gap:2px}
-.demo-title b{font-size:.98rem;font-weight:700;letter-spacing:-.01em}
-.demo-title small{font-size:.76rem;color:var(--mut)}
-.live-pill{
-  display:inline-flex;
-  align-items:center;
-  gap:7px;
-  padding:5px 11px;
-  border-radius:999px;
-  background:var(--ok-bg);
-  border:1px solid rgba(52,211,153,.28);
-  color:var(--ok);
-  font-size:.74rem;
-  font-weight:600;
-}
-.live-pill i{
-  width:6px;
-  height:6px;
-  border-radius:50%;
-  background:var(--ok);
-  animation:pulseOk 2s infinite;
-}
-@keyframes pulseOk{
-  0%{box-shadow:0 0 0 0 rgba(52,211,153,.6)}
-  70%{box-shadow:0 0 0 7px rgba(52,211,153,0)}
-  100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}
-}
-.grid{
-  display:grid;
-  grid-template-columns:52px repeat(3,1fr);
-  gap:8px;
-  align-items:center;
-}
-.pro-col{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:4px;
-  padding-bottom:8px;
-}
-.pro-av{
-  width:34px;
-  height:34px;
-  border-radius:50%;
-  display:grid;
-  place-items:center;
-  font-size:.78rem;
-  font-weight:700;
-  color:#140E04;
-  background:var(--gold-grad);
-  box-shadow:0 0 0 2px rgba(212,164,85,.25);
-}
-.pro-av.p2{background:linear-gradient(135deg,#FDE68A,#D97706)}
-.pro-av.p3{background:linear-gradient(135deg,#E2E8F0,#94A3B8)}
-.pro-name{font-size:.82rem;font-weight:600;color:var(--text);line-height:1.1}
-.pro-role{font-size:.68rem;color:var(--mut-2)}
-.grid .t{
-  color:var(--mut-2);
-  font-family:var(--mono);
-  font-size:.75rem;
-}
-.s{
-  height:44px;
-  border-radius:11px;
-  border:1px dashed rgba(255,255,255,.12);
-  background:rgba(255,255,255,.015);
-  color:var(--mut-2);
-  font-size:.78rem;
-  font-weight:500;
-  transition:all .2s ease;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-}
-.s:hover:not(.b){
-  border-style:solid;
-  border-color:var(--gold-2);
-  color:var(--gold-1);
-  background:rgba(212,164,85,.12);
-  transform:translateY(-1px);
-}
-.b{
-  border:1px solid rgba(212,164,85,.24);
-  background:rgba(212,164,85,.09);
-  color:#EFE7D8;
-  cursor:default;
-  justify-content:flex-start;
-  padding:0 10px;
-  font-size:.76rem;
-  font-weight:600;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-.b.me{
-  background:var(--gold-grad);
-  color:#140E04;
-  border-color:transparent;
-  font-weight:800;
-  justify-content:center;
-  box-shadow:0 8px 20px -6px rgba(212,164,85,.65);
-  animation:bookPop .35s cubic-bezier(.2,.9,.3,1.2);
-}
-@keyframes bookPop{
-  0%{transform:scale(.9)}
-  60%{transform:scale(1.05)}
-  100%{transform:scale(1)}
-}
 .toast{
   margin-top:14px;
   min-height:54px;
@@ -1837,11 +1697,13 @@ body.intro-active .hero-copy [data-reveal]{
 @media(max-width:980px){
   .hero .w,.rec,.f1,.f4{grid-template-columns:1fr}
   .cmp-shell{padding:18px}
+  .cmp-shell::before{width:100%;height:40%;top:auto;bottom:0}
   .cmp-head{display:none}
   .cmp-row{grid-template-columns:1fr;gap:8px;padding:0}
   .cmp-arrow{transform:rotate(90deg);width:32px;height:32px;margin:-4px auto}
   .cmp-row:hover .cmp-arrow{transform:rotate(90deg) scale(1.06)}
-  .cmp-side{padding:16px 18px}
+  .cmp-side{padding:16px 18px;min-width:0}
+  .cmp-side p{white-space:normal;overflow:visible}
   .cmp-footer{flex-direction:column;align-items:stretch;text-align:center}
   .cmp-footer .btn{width:100%}
   .chair-stat{width:220px;padding:16px 18px}
