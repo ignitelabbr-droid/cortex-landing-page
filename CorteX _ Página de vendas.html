@@ -1,0 +1,3318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CorteX | Sistema de agendamento para salões e barbearias</title>
+<meta name="claude:search" content="Página de vendas do CorteX, sistema de agendamento online para salões, barbearias e clínicas de beleza. Tem uma agenda interativa de demonstração, recomendador de plano e três planos mensais com botão Contratar para o checkout. Visual premium Obsidian e Champagne Gold.">
+<meta name="description" content="CorteX organiza agenda, equipe e cobrança do seu salão ou barbearia. Escolha o plano e comece hoje.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="logo-cortex.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060608;
+  --bg-2:#0B0B0F;
+  --glass:rgba(255,255,255,.03);
+  --glass-hover:rgba(255,255,255,.055);
+  --glass-strong:rgba(14,14,19,.78);
+  --line:rgba(255,255,255,.08);
+  --line-gold:rgba(212,164,85,.22);
+  --line-gold-strong:rgba(243,213,155,.48);
+  --gold-1:#F3D59B;
+  --gold-2:#D4A455;
+  --gold-3:#9E732F;
+  --gold-grad:linear-gradient(135deg,#F3D59B 0%,#D4A455 52%,#9E732F 100%);
+  --text:#FAFAFA;
+  --mut:#A1A1AA;
+  --mut-2:#71717A;
+  --ok:#34D399;
+  --ok-bg:rgba(52,211,153,.12);
+  --danger:#F87171;
+  --danger-bg:rgba(248,113,113,.08);
+  --serif:"Instrument Serif",Georgia,serif;
+  --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,monospace;
+  color-scheme:dark;
+}
+html{scroll-behavior:smooth;scroll-padding-top:96px;background:var(--bg)}
+*,*::before,*::after{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font:400 16px/1.65 var(--sans);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  overflow-x:hidden;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+/* Fundo sutil com textura e grade editorial */
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-2;
+  background:
+    radial-gradient(900px 540px at 14% -8%,rgba(212,164,85,.13),transparent 62%),
+    radial-gradient(760px 500px at 88% 12%,rgba(243,213,155,.08),transparent 60%),
+    linear-gradient(to bottom,#060608,#09090D 50%,#060608);
+  pointer-events:none;
+}
+body::after{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  background-image:
+    linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);
+  background-size:64px 64px;
+  mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 15%,transparent 85%);
+  -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 15%,transparent 85%);
+  pointer-events:none;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--gold-1);outline-offset:3px}
+.w{width:min(1180px,calc(100% - 40px));margin-inline:auto}
+
+/* Tipografia */
+h1,h2,h3,h4{margin:0;color:var(--text)}
+h1{
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:clamp(3.1rem,6.4vw,5.4rem);
+  line-height:.98;
+  letter-spacing:-.02em;
+}
+h2{
+  font-family:var(--serif);
+  font-weight:400;
+  font-size:clamp(2.3rem,4.4vw,3.55rem);
+  line-height:1.03;
+  letter-spacing:-.015em;
+}
+h3{
+  font-family:var(--sans);
+  font-weight:700;
+  letter-spacing:-.025em;
+  line-height:1.2;
+}
+.gold{
+  background:var(--gold-grad);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.serif-it{font-family:var(--serif);font-style:italic;font-weight:400}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+p{color:var(--mut);margin:0}
+
+/* Camadas de vídeo do Google Flow (fallback invisível se arquivo não existir ainda) */
+.flow-bg{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  pointer-events:none;
+  opacity:0;
+  mix-blend-mode:screen;
+  transition:opacity 1s ease;
+  z-index:0;
+}
+.flow-bg.ready{opacity:.78}
+.hero::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:1;
+  background:
+    linear-gradient(95deg,rgba(6,6,8,.88) 0%,rgba(6,6,8,.62) 44%,rgba(6,6,8,.14) 76%,rgba(6,6,8,.28) 100%),
+    linear-gradient(to bottom,rgba(6,6,8,.38) 0%,transparent 22%,transparent 70%,#060608 100%);
+  pointer-events:none;
+}
+.flow-card-video{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  pointer-events:none;
+  opacity:0;
+  mix-blend-mode:screen;
+  transition:opacity .9s ease;
+  z-index:0;
+}
+.flow-card-video.ready{opacity:.32}
+
+/* Header transparente sobre o Hero */
+.site-header{
+  position:fixed;
+  top:0;
+  left:0;
+  right:0;
+  z-index:40;
+  background:transparent;
+  border-bottom:1px solid transparent;
+  transition:background .35s ease,border-color .35s ease,backdrop-filter .35s ease;
+}
+.site-header.scrolled{
+  background:rgba(6,6,8,.76);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border-bottom-color:rgba(255,255,255,.07);
+}
+.site-header .w{
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
+  align-items:center;
+  height:82px;
+}
+.logo{
+  justify-self:start;
+  display:inline-flex;
+  align-items:center;
+  transition:transform .25s ease,filter .25s ease;
+}
+.logo:hover{
+  transform:translateY(-1px);
+  filter:brightness(1.08);
+}
+.logo img{
+  height:48px;
+  width:auto;
+  display:block;
+  object-fit:contain;
+  filter:drop-shadow(0 4px 16px rgba(212,164,85,.28));
+}
+footer .logo img{height:38px}
+.site-header nav{
+  justify-self:center;
+  display:flex;
+  align-items:center;
+  gap:34px;
+  color:rgba(250,250,250,.72);
+  font-size:.9rem;
+  font-weight:500;
+}
+.site-header nav a{
+  position:relative;
+  transition:color .2s;
+}
+.site-header nav a:hover{color:var(--text)}
+.site-header nav a::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:-6px;
+  height:1px;
+  background:var(--gold-grad);
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform .25s ease;
+}
+.site-header nav a:hover::after{transform:scaleX(1)}
+.nav-cta{justify-self:end}
+
+/* Botões */
+.btn{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  border:0;
+  border-radius:14px;
+  padding:14px 26px;
+  font-weight:700;
+  font-size:.95rem;
+  letter-spacing:-.01em;
+  background:var(--gold-grad);
+  color:#140E04;
+  box-shadow:0 12px 34px -10px rgba(212,164,85,.55),inset 0 1px 0 rgba(255,255,255,.45);
+  transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,filter .22s ease;
+  overflow:hidden;
+}
+.btn::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.35) 50%,transparent 80%);
+  transform:translateX(-120%);
+  transition:transform .65s ease;
+}
+.btn:hover{
+  transform:translateY(-2px);
+  box-shadow:0 18px 42px -10px rgba(212,164,85,.72),inset 0 1px 0 rgba(255,255,255,.6);
+  filter:brightness(1.04);
+}
+.btn:hover::after{transform:translateX(120%)}
+.btn.sm{padding:10px 18px;font-size:.88rem;border-radius:11px}
+.btn.o{
+  background:rgba(255,255,255,.03);
+  color:var(--text);
+  border:1px solid var(--line);
+  box-shadow:none;
+  backdrop-filter:blur(10px);
+}
+.btn.o::after{display:none}
+.btn.o:hover{
+  border-color:var(--line-gold-strong);
+  background:rgba(212,164,85,.08);
+  box-shadow:0 12px 28px -14px rgba(212,164,85,.35);
+}
+
+/* Eyebrow / Pill */
+.eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 14px;
+  border-radius:999px;
+  border:1px solid var(--line-gold);
+  background:rgba(212,164,85,.07);
+  color:var(--gold-1);
+  font-size:.82rem;
+  font-weight:600;
+  letter-spacing:.02em;
+  margin-bottom:22px;
+}
+.eyebrow .pulse{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--gold-1);
+  box-shadow:0 0 0 0 rgba(243,213,155,.7);
+  animation:pulseDot 2.2s infinite;
+}
+@keyframes pulseDot{
+  0%{box-shadow:0 0 0 0 rgba(243,213,155,.65)}
+  70%{box-shadow:0 0 0 8px rgba(243,213,155,0)}
+  100%{box-shadow:0 0 0 0 rgba(243,213,155,0)}
+}
+
+/* HERO */
+.hero{
+  position:relative;
+  min-height:100svh;
+  display:flex;
+  align-items:center;
+  padding:124px 0 88px;
+  overflow:hidden;
+}
+.hero-orb{
+  position:absolute;
+  width:680px;
+  height:680px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(212,164,85,.2) 0%,rgba(158,115,47,.06) 45%,transparent 70%);
+  top:-180px;
+  right:-120px;
+  filter:blur(20px);
+  animation:orbFloat 12s ease-in-out infinite alternate;
+  pointer-events:none;
+  z-index:0;
+}
+@keyframes orbFloat{
+  0%{transform:translate(0,0) scale(1)}
+  100%{transform:translate(-40px,30px) scale(1.08)}
+}
+.hero .w{
+  position:relative;
+  z-index:2;
+  display:block;
+}
+.hero-copy{max-width:700px}
+.rot-wrap{
+  display:block;
+  position:relative;
+  min-height:1.18em;
+  margin-top:4px;
+  overflow:hidden;
+}
+.rot-phrase{
+  display:inline-block;
+  padding-right:6px;
+  transition:transform .55s cubic-bezier(.22,1,.36,1),opacity .45s ease,filter .45s ease;
+  will-change:transform,opacity,filter;
+}
+.rot-phrase.out{
+  opacity:0;
+  transform:translateY(-36%);
+  filter:blur(6px);
+}
+.rot-phrase.pre{
+  opacity:0;
+  transform:translateY(42%);
+  filter:blur(6px);
+  transition:none;
+}
+.hero p.lead{
+  font-size:1.15rem;
+  line-height:1.7;
+  max-width:34em;
+  margin:26px 0 38px;
+  color:rgba(244,244,245,.78);
+}
+.cta{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+
+/* DEMO AGENDA PREMIUM */
+.demo-wrap{position:relative}
+.demo-wrap::before{
+  content:"";
+  position:absolute;
+  inset:-1px;
+  border-radius:26px;
+  padding:1px;
+  background:linear-gradient(155deg,rgba(243,213,155,.45),rgba(255,255,255,.06) 45%,rgba(212,164,85,.22));
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  pointer-events:none;
+}
+.demo{
+  position:relative;
+  background:linear-gradient(180deg,rgba(14,14,18,.68),rgba(8,8,12,.76));
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border-radius:24px;
+  padding:20px;
+  box-shadow:0 40px 90px -35px rgba(0,0,0,.9),0 0 50px -24px rgba(212,164,85,.18);
+}
+.demo-top{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding-bottom:16px;
+  margin-bottom:14px;
+  border-bottom:1px solid var(--line);
+}
+.demo-title{display:flex;flex-direction:column;gap:2px}
+.demo-title b{font-size:.98rem;font-weight:700;letter-spacing:-.01em}
+.demo-title small{font-size:.76rem;color:var(--mut)}
+.live-pill{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:5px 11px;
+  border-radius:999px;
+  background:var(--ok-bg);
+  border:1px solid rgba(52,211,153,.28);
+  color:var(--ok);
+  font-size:.74rem;
+  font-weight:600;
+}
+.live-pill i{
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:var(--ok);
+  animation:pulseOk 2s infinite;
+}
+@keyframes pulseOk{
+  0%{box-shadow:0 0 0 0 rgba(52,211,153,.6)}
+  70%{box-shadow:0 0 0 7px rgba(52,211,153,0)}
+  100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}
+}
+.grid{
+  display:grid;
+  grid-template-columns:52px repeat(3,1fr);
+  gap:8px;
+  align-items:center;
+}
+.pro-col{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:4px;
+  padding-bottom:8px;
+}
+.pro-av{
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font-size:.78rem;
+  font-weight:700;
+  color:#140E04;
+  background:var(--gold-grad);
+  box-shadow:0 0 0 2px rgba(212,164,85,.25);
+}
+.pro-av.p2{background:linear-gradient(135deg,#FDE68A,#D97706)}
+.pro-av.p3{background:linear-gradient(135deg,#E2E8F0,#94A3B8)}
+.pro-name{font-size:.82rem;font-weight:600;color:var(--text);line-height:1.1}
+.pro-role{font-size:.68rem;color:var(--mut-2)}
+.grid .t{
+  color:var(--mut-2);
+  font-family:var(--mono);
+  font-size:.75rem;
+}
+.s{
+  height:44px;
+  border-radius:11px;
+  border:1px dashed rgba(255,255,255,.12);
+  background:rgba(255,255,255,.015);
+  color:var(--mut-2);
+  font-size:.78rem;
+  font-weight:500;
+  transition:all .2s ease;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.s:hover:not(.b){
+  border-style:solid;
+  border-color:var(--gold-2);
+  color:var(--gold-1);
+  background:rgba(212,164,85,.12);
+  transform:translateY(-1px);
+}
+.b{
+  border:1px solid rgba(212,164,85,.24);
+  background:rgba(212,164,85,.09);
+  color:#EFE7D8;
+  cursor:default;
+  justify-content:flex-start;
+  padding:0 10px;
+  font-size:.76rem;
+  font-weight:600;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.b.me{
+  background:var(--gold-grad);
+  color:#140E04;
+  border-color:transparent;
+  font-weight:800;
+  justify-content:center;
+  box-shadow:0 8px 20px -6px rgba(212,164,85,.65);
+  animation:bookPop .35s cubic-bezier(.2,.9,.3,1.2);
+}
+@keyframes bookPop{
+  0%{transform:scale(.9)}
+  60%{transform:scale(1.05)}
+  100%{transform:scale(1)}
+}
+.toast{
+  margin-top:14px;
+  min-height:54px;
+  border-radius:14px;
+  background:rgba(6,6,8,.78);
+  border:1px solid var(--line);
+  padding:12px 14px;
+  font-size:.86rem;
+  color:var(--mut);
+  display:flex;
+  gap:12px;
+  align-items:center;
+  transition:all .3s ease;
+}
+.toast-ic{
+  flex:none;
+  width:30px;
+  height:30px;
+  border-radius:9px;
+  background:rgba(255,255,255,.05);
+  display:grid;
+  place-items:center;
+  color:var(--gold-1);
+}
+.toast.on{
+  color:var(--text);
+  border-color:rgba(52,211,153,.38);
+  background:rgba(16,185,129,.08);
+}
+.toast.on .toast-ic{
+  background:var(--ok-bg);
+  color:var(--ok);
+}
+.toast-body{display:flex;flex-direction:column;gap:2px}
+.toast-body strong{font-size:.84rem;color:var(--text)}
+.toast-body span{font-size:.78rem;color:var(--mut)}
+
+/* TRANSIÇÃO SCROLL DA CADEIRA + MÉTRICAS LATERAIS */
+.chair-track{
+  position:relative;
+  height:230vh;
+  background:linear-gradient(to bottom,#060608 0%,#08070A 50%,#060608 100%);
+}
+.chair-sticky{
+  position:sticky;
+  top:0;
+  height:100svh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+}
+.chair-glow{
+  position:absolute;
+  width:min(680px,92vw);
+  height:min(680px,92vw);
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(212,164,85,.24) 0%,rgba(158,115,47,.08) 42%,transparent 70%);
+  filter:blur(26px);
+  pointer-events:none;
+  opacity:.18;
+  transform:scale(.78);
+  will-change:transform,opacity;
+}
+.chair-stage{
+  position:relative;
+  width:min(1180px,calc(100% - 40px));
+  height:min(760px,84svh);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.chair-center{
+  position:relative;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  will-change:transform,opacity;
+}
+.chair-img{
+  height:min(520px,62svh);
+  width:auto;
+  max-width:78vw;
+  object-fit:contain;
+  display:block;
+  filter:drop-shadow(0 36px 70px rgba(0,0,0,.95)) drop-shadow(0 0 36px rgba(212,164,85,.14));
+  user-select:none;
+  pointer-events:none;
+}
+.chair-stat{
+  position:absolute;
+  z-index:3;
+  width:270px;
+  padding:22px 24px;
+  border-radius:20px;
+  background:linear-gradient(180deg,rgba(22,22,29,.84) 0%,rgba(10,10,14,.92) 100%);
+  border:1px solid rgba(243,213,155,.22);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 24px 54px -18px rgba(0,0,0,.92);
+  opacity:0;
+  will-change:transform,opacity;
+}
+.chair-stat strong{
+  display:block;
+  font-family:var(--mono);
+  font-size:clamp(1.75rem,2.6vw,2.35rem);
+  font-weight:600;
+  letter-spacing:-.04em;
+  line-height:1.05;
+  margin-bottom:8px;
+  background:var(--gold-grad);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.chair-stat span{
+  display:block;
+  font-size:.88rem;
+  line-height:1.48;
+  color:rgba(244,244,245,.8);
+}
+.chair-stat.tl{left:0;top:16%}
+.chair-stat.bl{left:2%;bottom:14%}
+.chair-stat.tr{right:0;top:16%;text-align:right}
+.chair-stat.br{right:2%;bottom:14%;text-align:right}
+.chair-stat.tl::after,.chair-stat.bl::after,
+.chair-stat.tr::after,.chair-stat.br::after{
+  content:"";
+  position:absolute;
+  top:50%;
+  width:56px;
+  height:1px;
+  pointer-events:none;
+}
+.chair-stat.tl::after,.chair-stat.bl::after{
+  left:100%;
+  background:linear-gradient(90deg,rgba(243,213,155,.45),transparent);
+}
+.chair-stat.tr::after,.chair-stat.br::after{
+  right:100%;
+  background:linear-gradient(270deg,rgba(243,213,155,.45),transparent);
+}
+.chair-scroll-hint{
+  position:absolute;
+  bottom:22px;
+  left:50%;
+  transform:translateX(-50%);
+  font-family:var(--mono);
+  font-size:.72rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:rgba(243,213,155,.48);
+  transition:opacity .3s ease;
+  pointer-events:none;
+}
+.chair-dots{
+  display:none;
+}
+
+/* SEÇÕES GERAIS */
+section{padding:92px 0}
+.head{max-width:700px;margin-bottom:48px}
+.head p{margin-top:14px;font-size:1.08rem}
+.head.center{margin-inline:auto;text-align:center}
+
+/* BENTO GRID RICO */
+.feat{display:grid;grid-template-columns:repeat(6,1fr);gap:20px}
+.card{
+  position:relative;
+  background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:32px;
+  overflow:hidden;
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
+  transition:border-color .3s ease,transform .3s ease,background .3s ease;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:24px;
+}
+.card::before{
+  content:"";
+  position:absolute;
+  inset:0 0 auto 0;
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(243,213,155,.38),transparent);
+  opacity:.5;
+}
+.card:hover{
+  border-color:var(--line-gold-strong);
+  background:var(--glass-hover);
+  transform:translateY(-3px);
+}
+.card > *{position:relative;z-index:2}
+.card-ic{
+  width:44px;
+  height:44px;
+  border-radius:13px;
+  background:rgba(212,164,85,.1);
+  border:1px solid var(--line-gold);
+  display:grid;
+  place-items:center;
+  color:var(--gold-1);
+  margin-bottom:18px;
+}
+.card h3{font-size:1.38rem;margin-bottom:10px}
+.card p{font-size:.95rem;line-height:1.6}
+.f1{grid-column:span 4;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:28px}
+.f2{grid-column:span 2}
+.f3{grid-column:span 2}
+.f4{grid-column:span 4;display:grid;grid-template-columns:1fr 1.05fr;align-items:center;gap:28px}
+
+/* Micro-UIs dentro dos Cards */
+.mini-ui{
+  background:rgba(6,6,8,.78);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:16px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+}
+/* Card 1: Mini celular de agendamento */
+.mini-phone-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:.76rem;color:var(--mut)}
+.mini-phone-head strong{color:var(--text);font-size:.82rem}
+.mini-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.mini-slot{
+  font-family:var(--mono);
+  font-size:.76rem;
+  text-align:center;
+  padding:9px 6px;
+  border-radius:9px;
+  border:1px solid var(--line);
+  color:var(--mut);
+  background:rgba(255,255,255,.02);
+}
+.mini-slot.active{
+  background:var(--gold-grad);
+  color:#140E04;
+  border-color:transparent;
+  font-weight:700;
+  box-shadow:0 6px 18px -6px rgba(212,164,85,.7);
+}
+.mini-bar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:9px 12px;
+  border-radius:10px;
+  background:rgba(212,164,85,.08);
+  border:1px solid var(--line-gold);
+  font-size:.76rem;
+}
+.mini-bar span{color:var(--gold-1);font-weight:600}
+
+/* Card 2: Balões WhatsApp */
+.wa-stack{display:flex;flex-direction:column;gap:8px}
+.wa-msg{
+  padding:10px 12px;
+  border-radius:12px 12px 12px 4px;
+  background:rgba(255,255,255,.04);
+  border:1px solid var(--line);
+  font-size:.78rem;
+  color:var(--text);
+  line-height:1.45;
+}
+.wa-msg.reply{
+  align-self:flex-end;
+  border-radius:12px 12px 4px 12px;
+  background:rgba(52,211,153,.13);
+  border-color:rgba(52,211,153,.3);
+  color:#D1FAE5;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-weight:600;
+}
+
+/* Card 3: Barras de comissão */
+.comm-list{display:flex;flex-direction:column;gap:11px}
+.comm-row{display:flex;flex-direction:column;gap:5px}
+.comm-top{display:flex;justify-content:space-between;font-size:.78rem}
+.comm-top strong{color:var(--text)}
+.comm-top span{font-family:var(--mono);color:var(--gold-1)}
+.comm-track{height:6px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+.comm-fill{height:100%;border-radius:99px;background:var(--gold-grad)}
+
+/* Card 4: Gráfico financeiro SVG */
+.chart-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px}
+.chart-head strong{font-family:var(--mono);font-size:1.35rem;color:var(--text);display:block}
+.chart-head small{font-size:.74rem;color:var(--mut)}
+.chart-pill{
+  font-family:var(--mono);
+  font-size:.74rem;
+  font-weight:600;
+  color:var(--ok);
+  background:var(--ok-bg);
+  border:1px solid rgba(52,211,153,.28);
+  padding:4px 9px;
+  border-radius:99px;
+}
+.chart-svg{width:100%;height:110px;display:block}
+
+/* ANTES X DEPOIS — UI/UX COMPARATIVO POR LINHA */
+.cmp-shell{
+  position:relative;
+  border-radius:28px;
+  border:1px solid rgba(255,255,255,.08);
+  background:linear-gradient(180deg,rgba(16,16,22,.82) 0%,rgba(8,8,12,.94) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 32px 70px -28px rgba(0,0,0,.92);
+  padding:28px;
+  overflow:hidden;
+}
+.cmp-shell::before{
+  content:"";
+  position:absolute;
+  top:0;
+  right:0;
+  width:50%;
+  height:100%;
+  background:radial-gradient(520px 360px at 70% 18%,rgba(212,164,85,.10),transparent 72%);
+  pointer-events:none;
+}
+.cmp-head{
+  position:relative;
+  z-index:2;
+  display:grid;
+  grid-template-columns:1fr 52px 1fr;
+  align-items:center;
+  gap:16px;
+  padding:4px 12px 22px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.cmp-col-title{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+.cmp-col-title.before strong{color:var(--mut);font-size:1.05rem;font-weight:600}
+.cmp-col-title.after strong{color:var(--text);font-size:1.12rem;font-weight:700}
+.cmp-pill{
+  font-family:var(--mono);
+  font-size:.7rem;
+  font-weight:600;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  padding:4px 10px;
+  border-radius:99px;
+}
+.cmp-col-title.before .cmp-pill{background:var(--danger-bg);color:var(--danger);border:1px solid rgba(248,113,113,.22)}
+.cmp-col-title.after .cmp-pill{background:rgba(212,164,85,.15);color:var(--gold-1);border:1px solid var(--line-gold-strong)}
+.cmp-vs{
+  justify-self:center;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font-family:var(--mono);
+  font-size:.72rem;
+  color:var(--mut-2);
+  border:1px solid rgba(255,255,255,.09);
+  background:rgba(255,255,255,.02);
+}
+.cmp-rows{
+  position:relative;
+  z-index:2;
+  display:grid;
+  gap:12px;
+  margin-top:16px;
+}
+.cmp-row{
+  display:grid;
+  grid-template-columns:1fr 52px 1fr;
+  align-items:stretch;
+  gap:16px;
+  padding:6px;
+  border-radius:20px;
+  transition:background .28s ease;
+}
+.cmp-row:hover{background:rgba(255,255,255,.025)}
+.cmp-side{
+  padding:20px 22px;
+  border-radius:16px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  transition:transform .28s cubic-bezier(.22,1,.36,1),border-color .28s ease,background .28s ease,opacity .28s ease,box-shadow .28s ease;
+}
+.cmp-side.b{
+  background:rgba(255,255,255,.018);
+  border:1px solid rgba(255,255,255,.06);
+  opacity:.78;
+}
+.cmp-row:hover .cmp-side.b{opacity:.52}
+.cmp-side.a{
+  background:linear-gradient(160deg,rgba(212,164,85,.10) 0%,rgba(16,16,22,.88) 65%);
+  border:1px solid rgba(212,164,85,.24);
+  box-shadow:inset 0 1px 0 rgba(243,213,155,.16);
+}
+.cmp-row:hover .cmp-side.a{
+  transform:translateY(-2px);
+  border-color:rgba(243,213,155,.5);
+  box-shadow:inset 0 1px 0 rgba(243,213,155,.32),0 18px 36px -16px rgba(212,164,85,.32);
+}
+.cmp-meta{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.cmp-kicker{
+  font-family:var(--mono);
+  font-size:.7rem;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--mut-2);
+}
+.cmp-side.a .cmp-kicker{color:var(--gold-1)}
+.cmp-badge-b{
+  font-family:var(--mono);
+  font-size:.7rem;
+  color:var(--danger);
+  background:var(--danger-bg);
+  padding:2px 8px;
+  border-radius:99px;
+}
+.cmp-badge-a{
+  font-family:var(--mono);
+  font-size:.7rem;
+  font-weight:600;
+  color:var(--ok);
+  background:var(--ok-bg);
+  border:1px solid rgba(52,211,153,.24);
+  padding:2px 9px;
+  border-radius:99px;
+}
+.cmp-side p{
+  font-size:.94rem;
+  line-height:1.55;
+  color:var(--mut);
+}
+.cmp-side.a p{color:#F4F4F5}
+.cmp-arrow{
+  align-self:center;
+  justify-self:center;
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(212,164,85,.24);
+  background:rgba(12,12,16,.9);
+  color:var(--gold-1);
+  transition:transform .28s cubic-bezier(.22,1,.36,1),background .28s ease,color .28s ease,box-shadow .28s ease;
+}
+.cmp-row:hover .cmp-arrow{
+  transform:translateX(3px) scale(1.08);
+  background:var(--gold-grad);
+  color:#140E04;
+  border-color:transparent;
+  box-shadow:0 0 22px rgba(212,164,85,.55);
+}
+.cmp-footer{
+  position:relative;
+  z-index:2;
+  margin-top:22px;
+  padding-top:20px;
+  border-top:1px solid rgba(255,255,255,.07);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  flex-wrap:wrap;
+}
+.cmp-footer p{font-size:.92rem;color:var(--mut)}
+.cmp-footer strong{color:var(--text)}
+
+/* PASSOS COM ANIMAÇÃO DE FLUXO INTERATIVA */
+.flow-wrap{position:relative}
+.flow-rail{
+  position:relative;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  align-items:center;
+  margin-bottom:26px;
+}
+.flow-track{
+  position:absolute;
+  top:50%;
+  left:16.66%;
+  right:16.66%;
+  height:2px;
+  background:rgba(255,255,255,.08);
+  transform:translateY(-50%);
+  border-radius:99px;
+  overflow:hidden;
+  z-index:0;
+}
+.flow-progress{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--gold-3),var(--gold-2),var(--gold-1));
+  box-shadow:0 0 16px rgba(243,213,155,.75);
+  transition:width .75s cubic-bezier(.22,1,.36,1);
+}
+.flow-beam{
+  position:absolute;
+  top:50%;
+  left:16.66%;
+  width:90px;
+  height:4px;
+  margin-top:-2px;
+  border-radius:99px;
+  background:linear-gradient(90deg,transparent,var(--gold-1),transparent);
+  filter:blur(1px);
+  opacity:.85;
+  animation:flowBeam 3.6s linear infinite;
+  pointer-events:none;
+  z-index:1;
+}
+@keyframes flowBeam{
+  0%{left:14%;opacity:0}
+  12%{opacity:.9}
+  88%{opacity:.9}
+  100%{left:78%;opacity:0}
+}
+.flow-node{
+  position:relative;
+  z-index:2;
+  justify-self:center;
+  width:50px;
+  height:50px;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  font-family:var(--mono);
+  font-weight:600;
+  font-size:.95rem;
+  color:var(--mut);
+  background:#0B0B10;
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 10px 28px rgba(0,0,0,.7);
+  transition:all .4s cubic-bezier(.22,1,.36,1);
+  cursor:pointer;
+}
+.flow-node.done{
+  color:var(--gold-1);
+  border-color:rgba(243,213,155,.45);
+  background:rgba(212,164,85,.12);
+}
+.flow-node.active{
+  color:#140E04;
+  background:var(--gold-grad);
+  border-color:transparent;
+  transform:scale(1.12);
+  box-shadow:0 0 0 6px rgba(212,164,85,.16),0 14px 32px -6px rgba(212,164,85,.72);
+}
+.steps{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:22px;
+}
+.step-card{
+  position:relative;
+  background:linear-gradient(180deg,rgba(24,24,32,.86) 0%,rgba(10,10,15,.94) 100%);
+  border:1px solid rgba(255,255,255,.09);
+  border-radius:24px;
+  padding:28px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:22px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 22px 48px -20px rgba(0,0,0,.9);
+  transition:transform .4s cubic-bezier(.22,1,.36,1),border-color .4s ease,box-shadow .4s ease,background .4s ease;
+  cursor:pointer;
+  overflow:hidden;
+}
+.step-card::before{
+  content:"";
+  position:absolute;
+  inset:0 24px auto 24px;
+  height:2px;
+  background:var(--gold-grad);
+  border-radius:99px;
+  opacity:0;
+  transform:scaleX(.4);
+  transition:opacity .4s ease,transform .4s cubic-bezier(.22,1,.36,1);
+}
+.step-card.active,
+.step-card:hover{
+  transform:translateY(-6px);
+  border-color:rgba(243,213,155,.45);
+  background:linear-gradient(180deg,rgba(32,28,22,.92) 0%,rgba(12,12,17,.96) 100%);
+  box-shadow:inset 0 1px 0 rgba(243,213,155,.28),0 28px 60px -18px rgba(0,0,0,.95),0 0 40px -16px rgba(212,164,85,.32);
+}
+.step-card.active::before,
+.step-card:hover::before{
+  opacity:1;
+  transform:scaleX(1);
+}
+.step-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-bottom:16px;
+}
+.step-ic{
+  width:42px;
+  height:42px;
+  border-radius:12px;
+  background:rgba(212,164,85,.1);
+  border:1px solid rgba(212,164,85,.24);
+  display:grid;
+  place-items:center;
+  color:var(--gold-1);
+  transition:background .35s,transform .35s;
+}
+.step-card.active .step-ic{
+  background:rgba(212,164,85,.2);
+  transform:scale(1.06);
+}
+.step-mob-num{
+  display:none;
+  font-family:var(--mono);
+  font-size:.78rem;
+  font-weight:700;
+  color:#140E04;
+  background:var(--gold-grad);
+  padding:4px 10px;
+  border-radius:99px;
+}
+.step-time{
+  font-family:var(--mono);
+  font-size:.74rem;
+  color:var(--gold-1);
+  background:rgba(212,164,85,.09);
+  border:1px solid rgba(212,164,85,.2);
+  padding:4px 10px;
+  border-radius:99px;
+}
+.step-card h3{font-size:1.28rem;margin-bottom:10px}
+.step-card p{font-size:.94rem;line-height:1.6}
+.step-foot{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding-top:14px;
+  border-top:1px solid rgba(255,255,255,.07);
+  font-family:var(--mono);
+  font-size:.76rem;
+  color:var(--mut);
+}
+.step-foot i{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:rgba(255,255,255,.22);
+  transition:background .35s,box-shadow .35s;
+}
+.step-card.active .step-foot{color:var(--gold-1)}
+.step-card.active .step-foot i{
+  background:var(--gold-1);
+  box-shadow:0 0 10px var(--gold-1);
+}
+
+/* DEPOIMENTOS */
+.testi{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.t-card{
+  background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:22px;
+  padding:28px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:22px;
+  backdrop-filter:blur(14px);
+}
+.stars{color:var(--gold-1);letter-spacing:2px;font-size:.9rem;margin-bottom:12px}
+.t-card blockquote{margin:0;color:#E4E4E7;font-size:.96rem;line-height:1.65}
+.t-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:16px;border-top:1px solid var(--line)}
+.t-author strong{display:block;font-size:.92rem;color:var(--text)}
+.t-author span{font-size:.8rem;color:var(--mut-2)}
+.t-tag{
+  font-family:var(--mono);
+  font-size:.74rem;
+  color:var(--gold-1);
+  background:rgba(212,164,85,.1);
+  border:1px solid var(--line-gold);
+  padding:4px 9px;
+  border-radius:99px;
+  white-space:nowrap;
+}
+
+/* RECOMENDADOR + SLIDER CUSTOMIZADO */
+.rec{
+  display:grid;
+  grid-template-columns:1.1fr .9fr;
+  gap:44px;
+  align-items:center;
+  border:1px solid var(--line-gold);
+  border-radius:26px;
+  padding:38px 40px;
+  background:radial-gradient(560px 260px at 0 0,rgba(212,164,85,.12),transparent 70%),rgba(12,12,16,.86);
+  backdrop-filter:blur(16px);
+}
+.rec-top{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
+.rec h3{font-size:1.35rem}
+.rec output{
+  font-family:var(--mono);
+  font-size:2.8rem;
+  font-weight:600;
+  letter-spacing:-.04em;
+  background:var(--gold-grad);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+  line-height:1;
+}
+.range-wrap{margin:24px 0 10px}
+input[type="range"].cx-range{
+  -webkit-appearance:none;
+  appearance:none;
+  width:100%;
+  height:8px;
+  border-radius:99px;
+  background:linear-gradient(90deg,var(--gold-2) var(--pct,11%),rgba(255,255,255,.1) var(--pct,11%));
+  outline:none;
+  cursor:pointer;
+}
+input[type="range"].cx-range::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  appearance:none;
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  background:var(--gold-grad);
+  border:3px solid #060608;
+  box-shadow:0 0 0 2px var(--gold-1),0 8px 20px rgba(212,164,85,.6);
+  transition:transform .15s;
+}
+input[type="range"].cx-range::-webkit-slider-thumb:hover{transform:scale(1.12)}
+input[type="range"].cx-range::-moz-range-thumb{
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  background:var(--gold-2);
+  border:3px solid #060608;
+  box-shadow:0 0 0 2px var(--gold-1);
+}
+.range-marks{
+  display:flex;
+  justify-content:space-between;
+  font-family:var(--mono);
+  font-size:.75rem;
+  color:var(--mut-2);
+  margin-top:8px;
+}
+.pick{
+  border-left:1px solid var(--line);
+  padding-left:40px;
+}
+.pick-label{font-size:.82rem;text-transform:uppercase;letter-spacing:.08em;color:var(--gold-1);font-weight:700}
+.pick h3{font-family:var(--serif);font-size:2.6rem;font-weight:400;margin:6px 0 8px;line-height:1}
+
+/* PLANOS */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;align-items:stretch;margin-top:26px}
+.plan{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  background:var(--glass);
+  border:1px solid var(--line);
+  border-radius:26px;
+  padding:34px;
+  backdrop-filter:blur(16px);
+  transition:border-color .3s,transform .3s,box-shadow .3s;
+}
+.plan.hot{
+  border-color:var(--line-gold-strong);
+  background:linear-gradient(180deg,rgba(212,164,85,.13) 0%,rgba(12,12,16,.94) 48%);
+  box-shadow:0 36px 80px -42px rgba(212,164,85,.55);
+}
+.plan.hot::before{
+  content:"";
+  position:absolute;
+  inset:0 24px auto 24px;
+  height:2px;
+  background:var(--gold-grad);
+  border-radius:99px;
+}
+.plan.sel{
+  border-color:var(--gold-1);
+  transform:translateY(-6px);
+  box-shadow:0 28px 70px -36px rgba(212,164,85,.45);
+}
+.badge{
+  align-self:flex-start;
+  font-size:.76rem;
+  font-weight:700;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  padding:5px 12px;
+  border-radius:99px;
+  border:1px solid var(--line);
+  color:var(--mut);
+  margin-bottom:20px;
+}
+.hot .badge{background:var(--gold-grad);border-color:transparent;color:#140E04}
+.plan h3{font-family:var(--serif);font-size:2.1rem;font-weight:400;line-height:1.1}
+.plan .pub{font-size:.9rem;margin-top:4px}
+.price{
+  margin:24px 0 6px;
+  font-family:var(--mono);
+  font-size:2.8rem;
+  font-weight:600;
+  letter-spacing:-.04em;
+  line-height:1;
+  color:var(--text);
+}
+.price sup{font-size:1.05rem;top:-.9em;margin-right:4px;color:var(--gold-1);font-weight:500}
+.price small{font-family:var(--sans);font-size:.92rem;color:var(--mut);font-weight:500;letter-spacing:0}
+.plan ul{
+  list-style:none;
+  padding:0;
+  margin:26px 0 32px;
+  display:grid;
+  gap:13px;
+  color:#E4E4E7;
+  font-size:.94rem;
+}
+.plan li{display:flex;gap:11px;align-items:flex-start}
+.plan li::before{
+  content:"";
+  flex:none;
+  width:18px;
+  height:18px;
+  margin-top:3px;
+  border-radius:50%;
+  background:rgba(212,164,85,.18) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M5 9.5l2.5 2.5L13 6.5' fill='none' stroke='%23F3D59B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+.plan .btn{margin-top:auto;width:100%}
+.trust-strip{
+  margin-top:26px;
+  display:flex;
+  justify-content:center;
+  gap:28px;
+  flex-wrap:wrap;
+  font-size:.86rem;
+  color:var(--mut);
+}
+.trust-strip span{display:inline-flex;align-items:center;gap:8px}
+.trust-strip svg{width:16px;height:16px;color:var(--gold-1)}
+
+/* FAQ + CROWD CANVAS EM ALTO RELEVO */
+.faq-sec{
+  position:relative;
+  overflow:hidden;
+  padding:96px 0 270px;
+  background:linear-gradient(to bottom,transparent 0%,rgba(5,5,5,.45) 65%,#050505 100%);
+}
+.faq-sec .w{position:relative;z-index:3}
+.faq-crowd-wrap{
+  position:absolute;
+  inset:auto 0 0 0;
+  height:450px;
+  pointer-events:none;
+  z-index:1;
+  overflow:hidden;
+  opacity:0;
+  transform:translateY(24px);
+  transition:opacity 1s cubic-bezier(.22,1,.36,1),transform 1s cubic-bezier(.22,1,.36,1);
+  mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 72%,transparent 100%);
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 18%,#000 72%,transparent 100%);
+}
+.faq-crowd-wrap.vis{opacity:1;transform:none}
+.faq-crowd-canvas{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  display:block;
+  filter:invert(1) sepia(.52) saturate(1.85) hue-rotate(8deg) brightness(1.08) contrast(1.12) drop-shadow(0 -8px 20px rgba(212,164,85,.26));
+  mix-blend-mode:screen;
+  opacity:.66;
+}
+.faq-bridge{display:none}
+.faq-list{display:grid;gap:14px}
+details{
+  background:linear-gradient(180deg,rgba(26,26,34,.92) 0%,rgba(13,13,18,.96) 100%);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  border:1px solid rgba(255,255,255,.11);
+  border-radius:18px;
+  padding:22px 26px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.65),0 20px 44px -14px rgba(0,0,0,.92);
+  transition:transform .28s cubic-bezier(.22,1,.36,1),border-color .28s ease,box-shadow .28s ease,background .28s ease;
+}
+details:hover{
+  transform:translateY(-2px);
+  border-color:rgba(243,213,155,.32);
+  box-shadow:inset 0 1px 0 rgba(243,213,155,.22),inset 0 -1px 0 rgba(0,0,0,.65),0 26px 52px -14px rgba(0,0,0,.96),0 0 28px -12px rgba(212,164,85,.22);
+}
+details[open]{
+  transform:translateY(-2px);
+  border-color:rgba(243,213,155,.46);
+  background:linear-gradient(180deg,rgba(32,29,24,.94) 0%,rgba(14,14,19,.97) 100%);
+  box-shadow:inset 0 1px 0 rgba(243,213,155,.32),0 28px 56px -14px rgba(0,0,0,.98),0 0 38px -14px rgba(212,164,85,.32);
+}
+details[open] p{
+  animation:faqFade .38s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes faqFade{
+  from{opacity:0;transform:translateY(-6px)}
+  to{opacity:1;transform:none}
+}
+summary{
+  cursor:pointer;
+  font-size:1.05rem;
+  font-weight:600;
+  list-style:none;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+}
+summary::-webkit-details-marker{display:none}
+summary::after{
+  content:"+";
+  flex:none;
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  border:1px solid var(--line-gold);
+  display:grid;
+  place-items:center;
+  color:var(--gold-1);
+  font-size:1.15rem;
+  font-weight:400;
+  transition:transform .25s ease,background .25s ease;
+}
+details[open] summary::after{
+  transform:rotate(45deg);
+  background:rgba(212,164,85,.15);
+}
+details p{margin-top:14px;max-width:48em;font-size:.95rem;line-height:1.65}
+
+/* CTA FINAL — ESFERA 3D INTERATIVA (Closing Tiles Sphere) */
+.closing-sphere{
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-height:600px;
+  height:100svh;
+  overflow:hidden;
+  padding:20px;
+  background:#050505;
+}
+.closing-sphere::before,
+.closing-sphere::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  pointer-events:none;
+  z-index:2;
+}
+.closing-sphere::before{top:0;height:130px;background:linear-gradient(to bottom,#050505 0%,transparent 100%)}
+.closing-sphere::after{bottom:0;height:160px;background:linear-gradient(to top,#050505 16%,transparent 100%)}
+.cs-field{
+  position:absolute;
+  inset:0;
+  cursor:grab;
+  touch-action:pan-y;
+  user-select:none;
+  opacity:0;
+  transition:opacity .7s ease;
+  z-index:1;
+}
+.cs-field.ready{opacity:1}
+.cs-stage{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:0;
+  height:0;
+  transform-style:preserve-3d;
+}
+.ct-tile{
+  position:absolute;
+  overflow:hidden;
+  border-radius:8px;
+  background:#111;
+  border:1px solid rgba(243,213,155,.14);
+  box-shadow:0 12px 34px rgba(0,0,0,.6);
+  backface-visibility:hidden;
+  will-change:transform,opacity;
+  cursor:pointer;
+}
+.ct-tile img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  pointer-events:none;
+  user-select:none;
+}
+.cs-copy{
+  position:relative;
+  z-index:3;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:22px;
+  text-align:center;
+  padding:8px 12px;
+  transition:opacity .3s ease;
+}
+.cs-copy h2{
+  font-family:var(--sans);
+  font-weight:500;
+  font-size:clamp(20px,calc(.6vw + 16px),26px);
+  line-height:1.35;
+  letter-spacing:-.015em;
+  color:#FAFAFA;
+  text-shadow:0 4px 24px rgba(0,0,0,.9);
+}
+.cs-hint{
+  position:absolute;
+  bottom:66px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:3;
+  font-family:var(--mono);
+  font-size:.72rem;
+  color:rgba(243,213,155,.5);
+  letter-spacing:.05em;
+  text-transform:uppercase;
+  white-space:nowrap;
+  pointer-events:none;
+}
+.ct-btn{
+  --h:min(clamp(76px,calc(2.6vw + 50px),104px),calc((100vw - 40px) / 4.2));
+  position:relative;
+  isolation:isolate;
+  display:inline-flex;
+  align-items:center;
+  overflow:hidden;
+  border-radius:999px;
+  height:var(--h);
+  padding:0 calc(var(--h) * .48 - 6px) 0 8px;
+  gap:16px;
+  background:linear-gradient(180deg,#FFF8EC 0%,#F5E6CA 52%,#DFB770 100%);
+  border:1px solid rgba(243,213,155,.65);
+  box-shadow:inset 0 1px rgba(255,255,255,.9),inset 0 -3px 10px -2px rgba(100,66,14,.28),0 20px 50px -12px rgba(212,164,85,.48);
+  transition:transform .28s cubic-bezier(.4,0,.2,1),box-shadow .28s cubic-bezier(.4,0,.2,1);
+  -webkit-tap-highlight-color:transparent;
+  user-select:none;
+  text-decoration:none;
+}
+.ct-btn:hover{
+  transform:translateY(-2px);
+  box-shadow:inset 0 1px rgba(255,255,255,.95),0 26px 60px -10px rgba(212,164,85,.65);
+}
+.ct-btn:active{transform:scale(.97);transition-duration:.12s}
+.ct-btn > :not(.ct-fx){position:relative;z-index:2}
+.ct-fx{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  width:100%;
+  height:100%;
+  pointer-events:none;
+  opacity:0;
+  transition:opacity .4s cubic-bezier(.22,1,.36,1);
+}
+.ct-btn.is-gl .ct-fx{opacity:.92}
+.ct-av{
+  width:calc(var(--h) - 16px);
+  height:calc(var(--h) - 16px);
+  border-radius:50%;
+  background:#09090D;
+  border:2px solid rgba(212,164,85,.65);
+  box-shadow:0 4px 14px rgba(0,0,0,.45);
+  display:grid;
+  place-items:center;
+  padding:8px;
+  flex:none;
+  overflow:hidden;
+}
+.ct-av img{width:100%;height:100%;object-fit:contain;display:block}
+.ct-texts{display:grid;justify-items:start;gap:3px;text-align:left}
+.ct-lab{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  white-space:nowrap;
+  font-family:var(--sans);
+  font-weight:700;
+  font-size:clamp(16px,calc(var(--h) * .25),24px);
+  line-height:1.15;
+  letter-spacing:-.025em;
+  color:#140E04;
+}
+.ct-sub{
+  white-space:nowrap;
+  font-family:var(--mono);
+  font-size:clamp(11px,calc(var(--h) * .155),14px);
+  line-height:1.2;
+  color:#5B4320;
+}
+.cs-modal{
+  position:absolute;
+  inset:0;
+  z-index:8;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:16px;
+  padding:24px;
+  background:rgba(6,6,8,.82);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  cursor:zoom-out;
+}
+.cs-modal.open{display:flex}
+.cs-modal img{
+  width:min(700px,88vw);
+  max-height:70vh;
+  object-fit:cover;
+  border-radius:16px;
+  border:1px solid var(--line-gold-strong);
+  box-shadow:0 30px 90px rgba(0,0,0,.9);
+  animation:ct-in .4s cubic-bezier(.22,1,.36,1) both;
+}
+.cs-modal-cap{
+  text-align:center;
+  animation:ct-in .4s cubic-bezier(.22,1,.36,1) .06s both;
+}
+.cs-modal-cap strong{display:block;font-size:1rem;color:var(--text)}
+.cs-modal-cap span{font-family:var(--mono);font-size:.78rem;color:var(--gold-1)}
+@keyframes ct-in{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+
+/* TRANSIÇÃO ARCO + FOOTER MINIMALISTA EDITORIAL */
+.site-footer{
+  position:relative;
+  z-index:4;
+  margin-top:-44px;
+  padding:84px 0 42px;
+  background:radial-gradient(640px 220px at 50% 0%,rgba(212,164,85,.09),transparent 72%),#060608;
+  border-top-left-radius:50% 44px;
+  border-top-right-radius:50% 44px;
+  box-shadow:inset 0 1px 0 rgba(243,213,155,.28),0 -28px 80px rgba(5,5,5,.96);
+  color:var(--mut);
+  font-size:.92rem;
+  overflow:hidden;
+}
+.site-footer::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(520px,70%);
+  height:1px;
+  background:linear-gradient(90deg,transparent,rgba(243,213,155,.75),transparent);
+  box-shadow:0 0 24px rgba(243,213,155,.45);
+  pointer-events:none;
+}
+.ft-main{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:48px;
+  padding-bottom:56px;
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.ft-brand{max-width:340px}
+.ft-brand .logo img{height:44px}
+.ft-desc{
+  margin-top:16px;
+  font-size:.94rem;
+  line-height:1.65;
+  color:var(--mut);
+}
+.ft-cols{
+  display:flex;
+  gap:72px;
+}
+.ft-col h4{
+  font-family:var(--sans);
+  font-size:.78rem;
+  font-weight:600;
+  letter-spacing:.08em;
+  text-transform:uppercase;
+  color:var(--mut-2);
+  margin-bottom:18px;
+}
+.ft-links{
+  list-style:none;
+  padding:0;
+  margin:0;
+  display:grid;
+  gap:12px;
+}
+.ft-links a{
+  color:rgba(250,250,250,.76);
+  font-size:.94rem;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:color .2s ease;
+}
+.ft-links a:hover{color:var(--gold-1)}
+.ft-links a .arr{
+  font-size:.82em;
+  opacity:.45;
+  transition:transform .2s ease,opacity .2s ease;
+}
+.ft-links a:hover .arr{transform:translate(2px,-2px);opacity:1}
+.ft-bottom{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:16px;
+  flex-wrap:wrap;
+  padding-top:26px;
+  font-size:.84rem;
+  color:var(--mut-2);
+}
+.ft-bottom a{
+  color:var(--mut);
+  transition:color .2s ease;
+}
+.ft-bottom a:hover{color:var(--gold-1)}
+
+/* Toast flutuante para checkout pendente */
+.floating-toast{
+  position:fixed;
+  bottom:24px;
+  right:24px;
+  z-index:80;
+  max-width:380px;
+  background:rgba(12,12,16,.95);
+  border:1px solid var(--line-gold-strong);
+  border-radius:16px;
+  padding:16px 18px;
+  box-shadow:0 24px 60px rgba(0,0,0,.8);
+  backdrop-filter:blur(16px);
+  color:var(--text);
+  font-size:.88rem;
+  transform:translateY(20px);
+  opacity:0;
+  pointer-events:none;
+  transition:all .3s ease;
+}
+.floating-toast.show{transform:none;opacity:1;pointer-events:auto}
+.floating-toast strong{color:var(--gold-1);display:block;margin-bottom:4px}
+
+/* Intro estilo Brusha: linha dourada -> logo CorteX no centro -> voa para a navbar */
+body.intro-active{overflow:hidden}
+body.intro-active .site-header .logo img{opacity:0}
+body.intro-active .site-header nav a,
+body.intro-active .site-header .nav-cta,
+body.intro-active .hero-copy [data-reveal]{
+  opacity:0;
+  transform:translateY(16px);
+}
+.cx-curtain{
+  position:fixed;
+  inset:0;
+  z-index:55;
+  background:#060608;
+  pointer-events:none;
+  transition:opacity .95s cubic-bezier(.22,1,.36,1);
+}
+.cx-curtain.fade{opacity:0}
+.cx-intro-stage{
+  position:fixed;
+  z-index:60;
+  pointer-events:none;
+  transform-origin:center center;
+  will-change:transform;
+}
+.cx-intro-stage .cx-line-svg{
+  position:absolute;
+  inset:-18% -12%;
+  width:124%;
+  height:136%;
+  overflow:visible;
+  filter:drop-shadow(0 0 12px rgba(243,213,155,.55));
+}
+.cx-slice{
+  position:absolute;
+  inset:0;
+  opacity:0;
+  transform:translateY(5px) scale(.94);
+  filter:blur(3px);
+  transition:opacity .48s cubic-bezier(.22,1,.36,1),transform .48s cubic-bezier(.22,1,.36,1),filter .48s ease;
+}
+.cx-slice.on{
+  opacity:1;
+  transform:none;
+  filter:none;
+}
+.cx-slice img{
+  width:100%;
+  height:100%;
+  display:block;
+  object-fit:contain;
+  filter:drop-shadow(0 6px 20px rgba(212,164,85,.35));
+}
+.nav-item-in{
+  transition:opacity .5s cubic-bezier(.22,1,.36,1),transform .5s cubic-bezier(.22,1,.36,1) !important;
+  opacity:1 !important;
+  transform:none !important;
+}
+
+/* Scroll reveal */
+[data-reveal]{opacity:0;transform:translateY(24px);transition:opacity .75s cubic-bezier(.2,.75,.2,1),transform .75s cubic-bezier(.2,.75,.2,1)}
+[data-reveal].vis{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){
+  [data-reveal]{opacity:1;transform:none;transition:none}
+  .hero-orb,.eyebrow .pulse,.live-pill i{animation:none}
+}
+
+/* Responsivo */
+@media(max-width:980px){
+  .hero .w,.rec,.f1,.f4{grid-template-columns:1fr}
+  .cmp-shell{padding:18px}
+  .cmp-head{display:none}
+  .cmp-row{grid-template-columns:1fr;gap:8px;padding:0}
+  .cmp-arrow{transform:rotate(90deg);width:32px;height:32px;margin:-4px auto}
+  .cmp-row:hover .cmp-arrow{transform:rotate(90deg) scale(1.06)}
+  .cmp-side{padding:16px 18px}
+  .cmp-footer{flex-direction:column;align-items:stretch;text-align:center}
+  .cmp-footer .btn{width:100%}
+  .chair-stat{width:220px;padding:16px 18px}
+  .chair-stat::after{display:none}
+  .plans,.steps,.testi{grid-template-columns:1fr}
+  .flow-rail{display:none}
+  .step-mob-num{display:inline-flex}
+  .steps{position:relative;padding-left:22px}
+  .steps::before{
+    content:"";
+    position:absolute;
+    left:6px;
+    top:24px;
+    bottom:24px;
+    width:2px;
+    background:linear-gradient(180deg,var(--gold-1),rgba(212,164,85,.25),var(--gold-1));
+    border-radius:99px;
+  }
+  .ft-main{flex-direction:column;gap:36px}
+  .pick{border-left:0;padding-left:0;border-top:1px solid var(--line);padding-top:26px}
+  .f1,.f2,.f3,.f4{grid-column:span 6}
+  .site-header .w{grid-template-columns:1fr auto}
+  .site-header nav{display:none}
+  .rec{padding:26px}
+  .hero{min-height:auto;padding:112px 0 64px}
+  section{padding:68px 0}
+}
+@media(max-width:640px){
+  .site-header .w{height:68px}
+  .logo img{height:38px}
+  .nav-cta{
+    background:rgba(255,255,255,.06);
+    color:var(--text);
+    border:1px solid var(--line-gold);
+    box-shadow:none;
+    backdrop-filter:blur(12px);
+    padding:8px 15px;
+    font-size:.82rem;
+    font-weight:600;
+  }
+  .nav-cta::after{display:none}
+  .hero{
+    min-height:100svh;
+    align-items:flex-end;
+    padding:108px 0 44px;
+  }
+  .hero .flow-bg{object-position:70% center}
+  .hero::after{
+    background:linear-gradient(to bottom,rgba(6,6,8,.52) 0%,rgba(6,6,8,.22) 32%,rgba(6,6,8,.82) 66%,#060608 100%);
+  }
+  h1{font-size:clamp(2.35rem,9vw,2.95rem);line-height:1.03}
+  .rot-wrap{min-height:1.18em;margin-top:2px}
+  .hero p.lead{
+    font-size:.98rem;
+    line-height:1.58;
+    margin:16px 0 26px;
+    max-width:28em;
+  }
+  .cta{flex-direction:column;align-items:stretch;gap:10px}
+  .cta .btn{width:100%;padding:15px 20px}
+  .cta .btn.o{
+    background:transparent;
+    border-color:transparent;
+    color:var(--mut);
+    padding:10px;
+    font-size:.9rem;
+    font-weight:500;
+  }
+  .chair-track{height:215vh}
+  .chair-stage{
+    width:calc(100% - 24px);
+    height:92svh;
+    padding:0;
+    flex-direction:row;
+    justify-content:center;
+  }
+  .chair-center{
+    margin-top:0;
+    height:auto;
+    width:auto;
+  }
+  .chair-img{
+    height:min(255px,33svh);
+    max-width:56vw;
+  }
+  .chair-stat,
+  .chair-stat.tl,
+  .chair-stat.tr,
+  .chair-stat.bl,
+  .chair-stat.br{
+    width:calc(50% - 6px);
+    padding:13px 14px;
+    border-radius:16px;
+  }
+  .chair-stat strong{
+    font-size:1.42rem;
+    margin-bottom:4px;
+  }
+  .chair-stat span{
+    font-size:.73rem;
+    line-height:1.36;
+    max-width:none;
+    margin-inline:0;
+  }
+  .chair-stat.tl{left:0;right:auto;top:11%;bottom:auto;text-align:left}
+  .chair-stat.tr{right:0;left:auto;top:11%;bottom:auto;text-align:right}
+  .chair-stat.bl{left:0;right:auto;bottom:9%;top:auto;text-align:left}
+  .chair-stat.br{right:0;left:auto;bottom:9%;top:auto;text-align:right}
+  .chair-dots{display:none}
+  .chair-scroll-hint{display:block;bottom:14px;font-size:.66rem}
+  .faq-sec{padding:68px 0 210px}
+  .faq-crowd-wrap{
+    height:290px;
+    mask-image:linear-gradient(to bottom,transparent 0%,#000 16%,#000 78%,transparent 100%);
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0%,#000 16%,#000 78%,transparent 100%);
+  }
+  .faq-crowd-canvas{opacity:.78}
+  .faq-bridge{height:72px}
+  .site-footer{
+    margin-top:-28px;
+    padding:64px 0 32px;
+    border-top-left-radius:50% 24px;
+    border-top-right-radius:50% 24px;
+  }
+  .ft-cols{gap:44px}
+  .ft-bottom{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body class="intro-active">
+
+<header class="site-header" id="hdr">
+  <div class="w">
+    <a class="logo" href="#topo" aria-label="CorteX — Início">
+      <img src="logo-cortex.png" alt="CorteX">
+    </a>
+    <nav aria-label="Navegação principal">
+      <a href="#recursos">Recursos</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a href="#planos">Planos</a>
+      <a href="#duvidas">Dúvidas</a>
+    </nav>
+    <a class="btn sm nav-cta" href="#planos">Começar agora</a>
+  </div>
+</header>
+
+<main id="topo">
+  <!-- HERO -->
+  <div class="hero">
+    <!-- Vídeo de fundo gerado no Google Flow -->
+    <video class="flow-bg" autoplay loop muted playsinline preload="auto" src="VÍDEOS/Person_sitting_in_barber_chair_5a54bec4_1080p.mp4" data-flow-src="VÍDEOS/Person_sitting_in_barber_chair_5a54bec4_1080p.mp4"></video>
+    <div class="hero-orb" aria-hidden="true"></div>
+
+    <div class="w">
+      <div class="hero-copy">
+        <h1 data-reveal>Cadeiras cheias todos os dias,<span class="rot-wrap"><span class="gold serif-it rot-phrase" id="rot">no piloto automático.</span></span></h1>
+        <p class="lead" data-reveal>Agendamento 24h pelo link da bio, confirmação automática no WhatsApp e controle total de equipe, comissões e caixa.</p>
+        <div class="cta" data-reveal>
+          <a class="btn" href="#planos">Quero lotar minha agenda
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3.5 8h9m0 0L8.5 4m4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn o" href="#como-funciona">Como funciona</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRANSIÇÃO DE SCROLL: CADEIRA CRESCENDO + MÉTRICAS NAS LATERAIS -->
+  <section class="chair-track" id="chair-track" aria-label="Resultados com o CorteX" style="padding:0">
+    <div class="chair-sticky">
+      <div class="chair-glow" id="chair-glow" aria-hidden="true"></div>
+      <div class="chair-stage">
+        <div class="chair-stat tl" data-cs="0" data-side="-1">
+          <strong>-78%</strong>
+          <span>menos faltas com lembretes automáticos no WhatsApp</span>
+        </div>
+        <div class="chair-stat tr" data-cs="1" data-side="1">
+          <strong>24/7</strong>
+          <span>clientes agendando sozinhos mesmo fora do expediente</span>
+        </div>
+
+        <div class="chair-center" id="chair-center">
+          <img class="chair-img" src="cadeira-cortex.png" alt="Cadeira de barbearia CorteX">
+        </div>
+
+        <div class="chair-stat bl" data-cs="2" data-side="-1">
+          <strong>3 min</strong>
+          <span>tempo médio para cadastrar sua equipe e liberar o link</span>
+        </div>
+        <div class="chair-stat br" data-cs="3" data-side="1">
+          <strong>R$ 0</strong>
+          <span>de comissão ou taxa extra por agendamento realizado</span>
+        </div>
+      </div>
+      <div class="chair-dots" id="chair-dots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i></div>
+      <span class="chair-scroll-hint" id="chair-hint">Role para explorar ↓</span>
+    </div>
+  </section>
+
+  <!-- BENTO GRID DE RECURSOS -->
+  <section id="recursos">
+    <div class="w">
+      <div class="head" data-reveal>
+        <div class="eyebrow">Tudo em um só lugar</div>
+        <h2>Feito para o ritmo real do seu <span class="gold serif-it">dia a dia.</span></h2>
+        <p>Menos planilha espalhada e mensagem sem resposta. Mais cadeira ocupada e previsibilidade no caixa.</p>
+      </div>
+
+      <div class="feat">
+        <!-- CARD 1 -->
+        <div class="card f1" data-reveal>
+          <video class="flow-card-video" autoplay loop muted playsinline preload="metadata" data-flow-src="VÍDEOS/card-agendamento.mp4"></video>
+          <div>
+            <div class="card-ic">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 18h.01"/></svg>
+            </div>
+            <h3>Agendamento online 24 horas</h3>
+            <p>Seu cliente escolhe profissional, serviço e horário pelo celular em 15 segundos — mesmo de madrugada. A agenda atualiza na mesma hora para toda a equipe.</p>
+          </div>
+          <div class="mini-ui" aria-hidden="true">
+            <div class="mini-phone-head">
+              <strong>Corte + Barba · 45 min</strong>
+              <span class="mono">R$ 85,00</span>
+            </div>
+            <div class="mini-slots">
+              <div class="mini-slot">09:00</div>
+              <div class="mini-slot active">10:30</div>
+              <div class="mini-slot">11:15</div>
+              <div class="mini-slot">14:00</div>
+              <div class="mini-slot">15:30</div>
+              <div class="mini-slot">17:00</div>
+            </div>
+            <div class="mini-bar">
+              <span>Link exclusivo no Instagram</span>
+              <span class="mono">cortex.app/seu-salao</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 2 -->
+        <div class="card f2" data-reveal>
+          <video class="flow-card-video" autoplay loop muted playsinline preload="metadata" data-flow-src="VÍDEOS/card-whatsapp.mp4"></video>
+          <div>
+            <div class="card-ic">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            </div>
+            <h3>Lembretes no WhatsApp</h3>
+            <p>Confirmação automática antes do horário para zerar os furos na agenda.</p>
+          </div>
+          <div class="mini-ui wa-stack" aria-hidden="true">
+            <div class="wa-msg">Olá, Lucas! Lembrando do seu corte com <b>Rafa</b> amanhã às <b>10:30</b>.</div>
+            <div class="wa-msg reply">Confirmado! Estarei aí ✓✓</div>
+          </div>
+        </div>
+
+        <!-- CARD 3 -->
+        <div class="card f3" data-reveal>
+          <div>
+            <div class="card-ic">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            </div>
+            <h3>Equipe e comissões</h3>
+            <p>Cada profissional com sua agenda e o fechamento de comissão pronto no fim do mês.</p>
+          </div>
+          <div class="mini-ui comm-list" aria-hidden="true">
+            <div class="comm-row">
+              <div class="comm-top"><strong>Rafa · 50%</strong><span>R$ 3.420</span></div>
+              <div class="comm-track"><div class="comm-fill" style="width:86%"></div></div>
+            </div>
+            <div class="comm-row">
+              <div class="comm-top"><strong>Bia · 45%</strong><span>R$ 2.890</span></div>
+              <div class="comm-track"><div class="comm-fill" style="width:72%"></div></div>
+            </div>
+            <div class="comm-row">
+              <div class="comm-top"><strong>Leo · 50%</strong><span>R$ 2.150</span></div>
+              <div class="comm-track"><div class="comm-fill" style="width:58%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CARD 4 -->
+        <div class="card f4" data-reveal>
+          <video class="flow-card-video" autoplay loop muted playsinline preload="metadata" data-flow-src="VÍDEOS/card-relatorios.mp4"></video>
+          <div>
+            <div class="card-ic">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            </div>
+            <h3>Relatórios que mostram o dinheiro</h3>
+            <p>Acompanhe faturamento em tempo real, serviços mais lucrativos e clientes que sumiram — para decidir com números exatos e não no palpite.</p>
+          </div>
+          <div class="mini-ui" aria-hidden="true">
+            <div class="chart-head">
+              <div>
+                <small>Faturamento do mês</small>
+                <strong>R$ 28.450,00</strong>
+              </div>
+              <span class="chart-pill">+34,2%</span>
+            </div>
+            <svg class="chart-svg" viewBox="0 0 320 100" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#D4A455" stop-opacity=".42"/>
+                  <stop offset="100%" stop-color="#D4A455" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path d="M0,84 C40,78 65,68 105,64 C145,60 175,40 215,34 C255,28 285,18 320,10 L320,100 L0,100 Z" fill="url(#cg)"/>
+              <path d="M0,84 C40,78 65,68 105,64 C145,60 175,40 215,34 C255,28 285,18 320,10" fill="none" stroke="#F3D59B" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="316" cy="11" r="4" fill="#F3D59B"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ANTES X DEPOIS -->
+  <section id="comparativo" style="padding-top:16px">
+    <div class="w">
+      <div class="head center" data-reveal>
+        <div class="eyebrow">A virada de chave</div>
+        <h2>A diferença entre <span class="gold serif-it">apagar incêndio</span> e ter controle.</h2>
+      </div>
+
+      <div class="cmp-shell" data-reveal>
+        <div class="cmp-head">
+          <div class="cmp-col-title before">
+            <span class="cmp-pill">Sem o CorteX</span>
+            <strong>Agenda no improviso</strong>
+          </div>
+          <span class="cmp-vs">vs</span>
+          <div class="cmp-col-title after">
+            <span class="cmp-pill">Com o CorteX</span>
+            <strong>Operação de alto nível</strong>
+          </div>
+        </div>
+
+        <div class="cmp-rows">
+          <div class="cmp-row">
+            <div class="cmp-side b">
+              <div class="cmp-meta"><span class="cmp-kicker">01 · Agendamento</span><span class="cmp-badge-b">Manual</span></div>
+              <p>Responder WhatsApp às 23h tentando encaixar horário no papel ou bloco de notas.</p>
+            </div>
+            <div class="cmp-arrow" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3.5 8h9m0 0L8.5 4m4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="cmp-side a">
+              <div class="cmp-meta"><span class="cmp-kicker">01 · Agendamento</span><span class="cmp-badge-a">Automático 24h</span></div>
+              <p>Link na bio do Instagram e WhatsApp: o cliente escolhe serviço, profissional e confirma em 15 segundos.</p>
+            </div>
+          </div>
+
+          <div class="cmp-row">
+            <div class="cmp-side b">
+              <div class="cmp-meta"><span class="cmp-kicker">02 · Faltas</span><span class="cmp-badge-b">Prejuízo</span></div>
+              <p>Cliente esquece o horário, não avisa e deixa a cadeira vazia no meio do expediente.</p>
+            </div>
+            <div class="cmp-arrow" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3.5 8h9m0 0L8.5 4m4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="cmp-side a">
+              <div class="cmp-meta"><span class="cmp-kicker">02 · Faltas</span><span class="cmp-badge-a">-78% faltas</span></div>
+              <p>Lembrete automático no WhatsApp antes do atendimento que garante presença e pontualidade.</p>
+            </div>
+          </div>
+
+          <div class="cmp-row">
+            <div class="cmp-side b">
+              <div class="cmp-meta"><span class="cmp-kicker">03 · Equipe</span><span class="cmp-badge-b">Horas perdidas</span></div>
+              <p>Fechar o mês na calculadora somando comissões de cada profissional um por um.</p>
+            </div>
+            <div class="cmp-arrow" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3.5 8h9m0 0L8.5 4m4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="cmp-side a">
+              <div class="cmp-meta"><span class="cmp-kicker">03 · Equipe</span><span class="cmp-badge-a">Em 1 clique</span></div>
+              <p>Comissão de cada profissional calculada automaticamente a cada serviço finalizado.</p>
+            </div>
+          </div>
+
+          <div class="cmp-row">
+            <div class="cmp-side b">
+              <div class="cmp-meta"><span class="cmp-kicker">04 · Financeiro</span><span class="cmp-badge-b">No palpite</span></div>
+              <p>Sem saber quanto faturou de verdade, o que vende mais ou quais clientes sumiram.</p>
+            </div>
+            <div class="cmp-arrow" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M3.5 8h9m0 0L8.5 4m4 4-4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <div class="cmp-side a">
+              <div class="cmp-meta"><span class="cmp-kicker">04 · Financeiro</span><span class="cmp-badge-a">Tempo real</span></div>
+              <p>Painel claro com faturamento, estoque e lista de clientes recorrentes para decidir com números.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="cmp-footer">
+          <p><strong>Pronto para sair do improviso?</strong> Configure sua equipe e comece a receber agendamentos hoje.</p>
+          <a class="btn sm" href="#planos">Quero virar a chave →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMEÇAR EM 3 PASSOS -->
+  <section id="como-funciona" style="padding-top:16px">
+    <div class="w">
+      <div class="head center" data-reveal>
+        <div class="eyebrow">Simples de verdade</div>
+        <h2>Comece em <span class="gold serif-it">três passos.</span></h2>
+      </div>
+
+      <div class="flow-wrap" id="flow-wrap" data-reveal>
+        <div class="flow-rail" aria-hidden="true">
+          <div class="flow-track"><div class="flow-progress" id="flow-progress"></div></div>
+          <div class="flow-beam"></div>
+          <button type="button" class="flow-node active" data-step="0">01</button>
+          <button type="button" class="flow-node" data-step="1">02</button>
+          <button type="button" class="flow-node" data-step="2">03</button>
+        </div>
+
+        <div class="steps">
+          <div class="step-card active" data-step="0">
+            <div>
+              <div class="step-head">
+                <div class="step-ic">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>
+                </div>
+                <span class="step-mob-num">01</span>
+                <span class="step-time">~1 min</span>
+              </div>
+              <h3>Escolha o plano ideal</h3>
+              <p>Selecione o tamanho que cabe na sua equipe e finalize o pagamento no checkout seguro da Cakto.</p>
+            </div>
+            <div class="step-foot"><i></i> Liberação automática na hora</div>
+          </div>
+
+          <div class="step-card" data-step="1">
+            <div>
+              <div class="step-head">
+                <div class="step-ic">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+                </div>
+                <span class="step-mob-num">02</span>
+                <span class="step-time">~2 min</span>
+              </div>
+              <h3>Configure em minutos</h3>
+              <p>Cadastre seus serviços, profissionais e horários de funcionamento direto pelo navegador.</p>
+            </div>
+            <div class="step-foot"><i></i> Sem precisar instalar nada</div>
+          </div>
+
+          <div class="step-card" data-step="2">
+            <div>
+              <div class="step-head">
+                <div class="step-ic">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                </div>
+                <span class="step-mob-num">03</span>
+                <span class="step-time">Na hora</span>
+              </div>
+              <h3>Compartilhe seu link</h3>
+              <p>Coloque o link na bio do Instagram e no WhatsApp e comece a receber agendamentos no mesmo dia.</p>
+            </div>
+            <div class="step-foot"><i></i> Agenda rodando 24h por dia</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DEPOIMENTOS -->
+  <section style="padding-top:16px">
+    <div class="w">
+      <div class="head center" data-reveal>
+        <div class="eyebrow">Quem usa recomenda</div>
+        <h2>Feito para quem leva o próprio <span class="gold serif-it">negócio a sério.</span></h2>
+      </div>
+      <div class="testi">
+        <article class="t-card" data-reveal>
+          <div>
+            <div class="stars">★★★★★</div>
+            <blockquote>“Antes eu perdia pelo menos 4 horários por semana com cliente que esquecia. Só o lembrete automático no WhatsApp já pagou o sistema no primeiro mês.”</blockquote>
+          </div>
+          <div class="t-foot">
+            <div class="t-author"><strong>Rafael Mendes</strong><span>Barbearia Navalha Club · SP</span></div>
+            <span class="t-tag">5 barbeiros</span>
+          </div>
+        </article>
+        <article class="t-card" data-reveal>
+          <div>
+            <div class="stars">★★★★★</div>
+            <blockquote>“O fechamento de comissão era um pesadelo todo dia 5. Hoje cada profissional acompanha a própria agenda e eu fecho tudo em dois cliques.”</blockquote>
+          </div>
+          <div class="t-foot">
+            <div class="t-author"><strong>Camila Duarte</strong><span>Studio Lumière Beleza · PR</span></div>
+            <span class="t-tag">9 profissionais</span>
+          </div>
+        </article>
+        <article class="t-card" data-reveal>
+          <div>
+            <div class="stars">★★★★★</div>
+            <blockquote>“Meus clientes elogiam demais a facilidade de agendar pelo link da bio às 11 da noite. Acordo com a agenda do dia praticamente fechada.”</blockquote>
+          </div>
+          <div class="t-foot">
+            <div class="t-author"><strong>Thiago Alencar</strong><span>Alencar Grooming · MG</span></div>
+            <span class="t-tag">3 cadeiras</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLANOS E RECOMENDADOR -->
+  <section id="planos" style="padding-top:24px">
+    <div class="w">
+      <div class="head center" data-reveal>
+        <div class="eyebrow">Investimento transparente</div>
+        <h2>Um plano para cada <span class="gold serif-it">tamanho de negócio.</span></h2>
+        <p>Mensalidade fixa e pagamento seguro pela Cakto. Sem taxa escondida por agendamento.</p>
+      </div>
+
+      <div class="rec" data-reveal>
+        <div>
+          <div class="rec-top">
+            <h3>Quantos profissionais atendem na sua empresa?</h3>
+            <output id="ro">4</output>
+          </div>
+          <div class="range-wrap">
+            <input type="range" class="cx-range" id="rg" min="1" max="30" value="4" aria-label="Número de profissionais">
+            <div class="range-marks"><span>1</span><span>3</span><span>12</span><span>30+</span></div>
+          </div>
+        </div>
+        <div class="pick">
+          <span class="pick-label">Plano recomendado</span>
+          <h3 id="rn"></h3>
+          <p id="rd"></p>
+        </div>
+      </div>
+
+      <div class="plans" id="pl"></div>
+
+      <div class="trust-strip" data-reveal>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> Pagamento seguro via Cakto</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> Sem taxa por agendamento</span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Cancele quando quiser</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ + ANIMAÇÃO CROWD CANVAS -->
+  <section id="duvidas" class="faq-sec">
+    <div class="w" style="max-width:820px">
+      <div class="head center" data-reveal>
+        <div class="eyebrow">Tire suas dúvidas</div>
+        <h2>Perguntas <span class="gold serif-it">frequentes</span></h2>
+      </div>
+      <div class="faq-list" data-reveal>
+        <details>
+          <summary>Como faço o pagamento?</summary>
+          <p>Ao clicar em Contratar, você vai para o checkout seguro da Cakto. A confirmação do pagamento chega ao CorteX automaticamente e seu acesso é liberado na hora.</p>
+        </details>
+        <details>
+          <summary>Posso trocar de plano depois?</summary>
+          <p>Sim. Quando a sua equipe crescer, basta falar com nosso suporte para migrar para o plano seguinte sem perder nenhum dado ou histórico.</p>
+        </details>
+        <details>
+          <summary>Preciso instalar alguma coisa?</summary>
+          <p>Não. O CorteX funciona direto no navegador do computador, tablet e celular — tanto para você quanto para os seus clientes.</p>
+        </details>
+        <details>
+          <summary>E se eu quiser cancelar?</summary>
+          <p>Você pode cancelar a assinatura quando quiser, sem multa e sem burocracia. Todo o histórico de pagamentos fica registrado.</p>
+        </details>
+      </div>
+    </div>
+    <div class="faq-crowd-wrap" id="faq-crowd-wrap" aria-hidden="true">
+      <canvas class="faq-crowd-canvas" id="faq-crowd"></canvas>
+    </div>
+    <div class="faq-bridge" aria-hidden="true"></div>
+  </section>
+
+  <!-- CTA FINAL — ESFERA 3D INTERATIVA -->
+  <section class="closing-sphere" id="closing-sphere" aria-label="Comece com o CorteX">
+    <div class="cs-field" id="cs-field" aria-hidden="true">
+      <div class="cs-stage" id="cs-stage"></div>
+    </div>
+
+    <div class="cs-modal" id="cs-modal" role="dialog" aria-label="Visualização do card">
+      <img id="cs-modal-img" src="" alt="">
+      <div class="cs-modal-cap">
+        <strong id="cs-modal-title"></strong>
+        <span id="cs-modal-tag"></span>
+      </div>
+    </div>
+
+    <div class="cs-copy" id="cs-copy">
+      <h2>Seu próximo cliente já está <span class="gold serif-it" style="font-size:1.22em">procurando um horário.</span></h2>
+      <a href="#planos" class="ct-btn" id="cs-btn">
+        <canvas class="ct-fx" id="cs-fx" aria-hidden="true"></canvas>
+        <span class="ct-av" aria-hidden="true">
+          <img src="logo-cortex.png" alt="">
+        </span>
+        <span class="ct-texts">
+          <span class="ct-lab">Contratar o CorteX
+            <svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M3.5 8h9m0 0L8.5 4m4 4-4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <span class="ct-sub">Comece em 3 minutos</span>
+        </span>
+      </a>
+    </div>
+    <span class="cs-hint">Arraste para girar · Clique em qualquer card</span>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="w">
+    <div class="ft-main" data-reveal>
+      <div class="ft-brand">
+        <a class="logo" href="#topo" aria-label="CorteX — Voltar ao topo">
+          <img src="logo-cortex.png" alt="CorteX">
+        </a>
+        <p class="ft-desc">Agendamento online, lembretes no WhatsApp e gestão financeira para salões, barbearias e clínicas de beleza.</p>
+      </div>
+
+      <div class="ft-cols">
+        <div class="ft-col">
+          <h4>Produto</h4>
+          <ul class="ft-links">
+            <li><a href="#recursos">Recursos</a></li>
+            <li><a href="#como-funciona">Como funciona</a></li>
+            <li><a href="#planos">Planos</a></li>
+            <li><a href="#duvidas">Dúvidas</a></li>
+          </ul>
+        </div>
+
+        <div class="ft-col">
+          <h4>Contato</h4>
+          <ul class="ft-links">
+            <li><a href="#planos">Instagram <span class="arr">↗</span></a></li>
+            <li><a href="https://wa.me/5527995298627?text=Ol%C3%A1!%20Vim%20pelo%20site%20do%20CorteX%20e%20gostaria%20de%20tirar%20uma%20d%C3%BAvida." target="_blank" rel="noopener">WhatsApp <span class="arr">↗</span></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="ft-bottom">
+      <span>© 2026 CorteX</span>
+      <span>Pagamentos processados via Cakto</span>
+      <a href="#topo">Voltar ao topo ↑</a>
+    </div>
+  </div>
+</footer>
+
+<div class="floating-toast" id="ft" role="status" aria-live="polite"></div>
+
+<script>
+/* CONFIGURAÇÃO DOS SÓCIOS: cole aqui o link de checkout da Cakto de cada plano (https://pay.cakto.com.br/...) */
+const CHECKOUT={pequena:'',media:'',grande:''};
+const WHATSAPP_NUM='5527995298627';
+
+const PLANOS=[
+  {id:'pequena',n:'Pequena',pub:'Para empresas de pequeno porte',c:9999,max:3,b:['Até 3 profissionais','Agenda online com link próprio','Lembretes por WhatsApp','Cadastro de clientes e serviços']},
+  {id:'media',n:'Média',pub:'Para empresas de médio porte',c:32799,max:12,hot:1,b:['Até 12 profissionais','Tudo do plano Pequena','Comissões e controle de estoque','Relatórios de faturamento','Suporte prioritário']},
+  {id:'grande',n:'Grande',pub:'Para empresas de grande porte',c:45000,max:99,b:['Profissionais ilimitados','Tudo do plano Média','Várias unidades no mesmo painel','Painel gerencial da rede','Atendimento dedicado']}
+];
+
+const $=s=>document.querySelector(s);
+const ok=u=>{try{return new URL(u).protocol==='https:'}catch(e){return false}};
+const brl=c=>{const[i,d]=(c/100).toFixed(2).split('.');return[Number(i).toLocaleString('pt-BR'),d]};
+
+/* Monta link do WhatsApp com mensagem pronta contendo o plano escolhido */
+function waPlanUrl(p){
+  const[i,d]=brl(p.c);
+  const qtd=$('#rg')?$('#rg').value:'';
+  const equipe=qtd?(Number(qtd)>=30?'30+ profissionais':`${qtd} ${Number(qtd)===1?'profissional':'profissionais'}`):'';
+  const msg=`Olá! Vim pelo site do CorteX e quero contratar o *Plano ${p.n}* (R$ ${i},${d}/mês — ${p.pub}).${equipe?` Minha equipe tem ${equipe}.`:''} Como faço para começar?`;
+  return `https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent(msg)}`;
+}
+
+/* Render dos Planos */
+$('#pl').innerHTML=PLANOS.map(p=>{
+  const[i,d]=brl(p.c),l=CHECKOUT[p.id];
+  const cta=ok(l)
+    ? `<a class="btn" href="${l}" target="_blank" rel="noopener">Contratar plano ${p.n}</a>`
+    : `<a class="btn" href="${waPlanUrl(p)}" data-wa-plan="${p.id}" target="_blank" rel="noopener">Contratar plano ${p.n}</a>`;
+  return `<article class="plan ${p.hot?'hot':''}" id="p-${p.id}" data-reveal>
+    <span class="badge">${p.hot?'Mais escolhido':p.pub.replace('Para ','')}</span>
+    <h3>${p.n}</h3>
+    <p class="pub">${p.pub}</p>
+    <div class="price"><sup>R$</sup>${i},${d}<small> /mês</small></div>
+    <ul>${p.b.map(x=>`<li>${x}</li>`).join('')}</ul>
+    ${cta}
+  </article>`;
+}).join('');
+
+/* Recomendador + preenchimento visual do slider + atualização dinâmica da mensagem do WhatsApp */
+function rec(){
+  const rg=$('#rg');
+  const n=+rg.value;
+  const pct=((n-rg.min)/(rg.max-rg.min))*100;
+  rg.style.setProperty('--pct',pct+'%');
+  const p=PLANOS.find(x=>n<=x.max);
+  $('#ro').textContent=n>=30?'30+':n;
+  $('#rn').textContent=p.n;
+  const[i,d]=brl(p.c);
+  $('#rd').textContent=`R$ ${i},${d}/mês · ${p.pub.replace('Para empresas','Ideal para empresas')}.`;
+  document.querySelectorAll('.plan').forEach(e=>e.classList.toggle('sel',e.id==='p-'+p.id));
+  document.querySelectorAll('a[data-wa-plan]').forEach(a=>{
+    const pl=PLANOS.find(x=>x.id===a.dataset.waPlan);
+    if(pl) a.href=waPlanUrl(pl);
+  });
+}
+$('#rg').oninput=rec;
+rec();
+
+/* Frase rotativa suave no Hero (sem pulo de layout) */
+(function(){
+  const el=$('#rot');
+  if(!el||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const frases=[
+    'no piloto automático.',
+    'sem caos no WhatsApp.',
+    'sem perder com faltas.',
+    'com caixa no controle.',
+    '24 horas por dia.'
+  ];
+  let idx=0;
+  setInterval(()=>{
+    el.classList.add('out');
+    setTimeout(()=>{
+      idx=(idx+1)%frases.length;
+      el.textContent=frases[idx];
+      el.classList.remove('out');
+      el.classList.add('pre');
+      void el.offsetWidth;
+      el.classList.remove('pre');
+    },460);
+  },3200);
+})();
+
+/* ANIMAÇÃO DE SCROLL DA CADEIRA + MÉTRICAS LATERAIS */
+(function(){
+  const track=$('#chair-track'),center=$('#chair-center'),glow=$('#chair-glow'),hint=$('#chair-hint');
+  const stats=[...document.querySelectorAll('.chair-stat')];
+  const dots=[...document.querySelectorAll('#chair-dots i')];
+  if(!track||!center)return;
+
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduce){
+    center.style.transform='scale(1)';
+    if(glow){glow.style.opacity='.65';glow.style.transform='scale(1)'}
+    stats.forEach(s=>{s.style.opacity='1';s.style.transform='none'});
+    if(hint) hint.style.display='none';
+    return;
+  }
+
+  const clamp01=v=>Math.min(1,Math.max(0,v));
+  const easeOut=t=>1-Math.pow(1-t,3);
+  /* Intervalos de entrada de cada card no desktop (0 a 1) */
+  const windows=[[0.10,0.34],[0.24,0.48],[0.42,0.66],[0.56,0.80]];
+  let targetP=0,curP=0,raf=0;
+
+  function calcProgress(){
+    const r=track.getBoundingClientRect();
+    const total=track.offsetHeight-window.innerHeight;
+    if(total<=0)return 0;
+    return clamp01(-r.top/total);
+  }
+
+  function apply(p){
+    const isMob=window.innerWidth<=640;
+    const scStart=isMob?.62:.58;
+    const scEnd=isMob?1.12:1.15;
+    const sc=scStart+(scEnd-scStart)*easeOut(p);
+    const ty=(1-easeOut(p))*(isMob?20:44);
+    center.style.transform=`translate3d(0,${ty.toFixed(1)}px,0) scale(${sc.toFixed(4)})`;
+
+    if(glow){
+      glow.style.opacity=(.22+.64*p).toFixed(3);
+      glow.style.transform=`scale(${(.76+.40*p).toFixed(3)})`;
+    }
+    if(hint){
+      hint.style.opacity=p>.18?'0':'1';
+    }
+
+    stats.forEach((el,i)=>{
+      const [a,b]=windows[i]||[0.2,0.5];
+      const t=easeOut(clamp01((p-a)/(b-a)));
+      const side=Number(el.dataset.side)||1;
+      const dx=(1-t)*side*(isMob?28:54);
+      const dy=(1-t)*(isMob?14:20);
+      el.style.opacity=t.toFixed(3);
+      el.style.transform=`translate3d(${dx.toFixed(1)}px,${dy.toFixed(1)}px,0) scale(${(.94+.06*t).toFixed(3)})`;
+      el.style.pointerEvents='';
+    });
+  }
+
+  function tick(){
+    curP+=(targetP-curP)*.14;
+    if(Math.abs(targetP-curP)<.0008) curP=targetP;
+    apply(curP);
+    if(Math.abs(targetP-curP)>=.0008){
+      raf=requestAnimationFrame(tick);
+    }else{
+      raf=0;
+    }
+  }
+
+  function onScroll(){
+    targetP=calcProgress();
+    if(!raf) raf=requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll,{passive:true});
+  targetP=curP=calcProgress();
+  apply(curP);
+})();
+
+/* Header dinâmico no scroll */
+const hdr=$('#hdr');
+window.addEventListener('scroll',()=>hdr.classList.toggle('scrolled',window.scrollY>24),{passive:true});
+
+/* Animações suaves ao rolar (IntersectionObserver) */
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      en.target.classList.add('vis');
+      io.unobserve(en.target);
+    }
+  });
+},{threshold:.12,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('[data-reveal]').forEach(el=>{
+  if(!el.closest('.hero-copy')) io.observe(el);
+});
+
+/* Intro estilo Brusha: traço dourado desenha a logo CorteX no centro e voa para a navbar */
+(function(){
+  const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const logoImg=document.querySelector('.site-header .logo img');
+  const heroItems=[...document.querySelectorAll('.hero-copy [data-reveal]')];
+  const navLinks=[...document.querySelectorAll('.site-header nav a')];
+  const navCta=document.querySelector('.site-header .nav-cta');
+
+  function showAllNow(){
+    document.body.classList.remove('intro-active');
+    if(logoImg) logoImg.style.opacity='1';
+    heroItems.forEach(el=>el.classList.add('vis'));
+  }
+
+  if(reduce||!logoImg){showAllNow();return}
+
+  function runIntro(){
+    const r=logoImg.getBoundingClientRect();
+    if(!r.width||!r.height){showAllNow();return}
+
+    const curtain=document.createElement('div');
+    curtain.className='cx-curtain';
+    document.body.appendChild(curtain);
+
+    const stage=document.createElement('div');
+    stage.className='cx-intro-stage';
+    stage.style.left=r.left+'px';
+    stage.style.top=r.top+'px';
+    stage.style.width=r.width+'px';
+    stage.style.height=r.height+'px';
+
+    /* 6 fatias correspondentes às letras C - o - r - t - e - X */
+    const edges=[0,20,33,44,54,65,100];
+    const slices=[];
+    for(let i=0;i<6;i++){
+      const s=document.createElement('span');
+      s.className='cx-slice';
+      s.style.clipPath=`inset(-20% ${100-edges[i+1]}% -20% ${edges[i]}%)`;
+      const im=document.createElement('img');
+      im.src=logoImg.currentSrc||logoImg.src;
+      im.alt='';
+      s.appendChild(im);
+      stage.appendChild(s);
+      slices.push(s);
+    }
+
+    /* Linha dourada caligráfica que desenha e apaga revelando as letras */
+    const svgNS='http://www.w3.org/2000/svg';
+    const svg=document.createElementNS(svgNS,'svg');
+    svg.setAttribute('viewBox','0 0 600 180');
+    svg.setAttribute('class','cx-line-svg');
+    svg.innerHTML=`<defs><linearGradient id="cxGoldStroke" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#9E732F"/><stop offset="50%" stop-color="#F3D59B"/><stop offset="100%" stop-color="#D4A455"/></linearGradient></defs>
+      <path id="cx-intro-path" d="M-10 122 C 36 122, 58 46, 112 44 C 154 42, 162 114, 118 122 C 80 128, 76 82, 146 78 C 234 72, 290 128, 376 106 C 446 88, 480 56, 536 74 C 574 86, 594 114, 614 108" fill="none" stroke="url(#cxGoldStroke)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`;
+    stage.appendChild(svg);
+    document.body.appendChild(stage);
+
+    const slotX=r.left+r.width/2;
+    const slotY=r.top+r.height/2;
+    const scale=window.innerWidth<768?2.15:2.9;
+    const dx=window.innerWidth/2-slotX;
+    const dy=window.innerHeight/2-slotY;
+    const from=`translate(${dx}px, ${dy}px) scale(${scale})`;
+    stage.style.transform=from;
+
+    /* 1. Desenho e apagamento da linha dourada */
+    const path=svg.querySelector('#cx-intro-path');
+    const len=path.getTotalLength();
+    path.style.strokeDasharray=len;
+    path.style.strokeDashoffset=len;
+    path.animate([
+      {strokeDashoffset:len,opacity:0,offset:0},
+      {strokeDashoffset:len,opacity:1,offset:.04},
+      {strokeDashoffset:0,opacity:1,offset:.40},
+      {strokeDashoffset:-len,opacity:1,offset:.94},
+      {strokeDashoffset:-len,opacity:0,offset:1}
+    ],{duration:1900,delay:180,easing:'linear',fill:'forwards'});
+
+    /* 2. Revelação letra por letra acompanhando o traço */
+    const at=[0.18,0.34,0.48,0.62,0.76,0.90];
+    at.forEach((p,i)=>{
+      setTimeout(()=>slices[i].classList.add('on'), 860 + p*980);
+    });
+
+    /* 3. Logo voa e reduz do centro para o slot exato da navbar */
+    setTimeout(()=>{
+      curtain.classList.add('fade');
+      stage.animate(
+        [{transform:from},{transform:'translate(0px, 0px) scale(1)'}],
+        {duration:1050,easing:'cubic-bezier(0.22, 1, 0.36, 1)',fill:'forwards'}
+      );
+    },2150);
+
+    /* 4. Links da navbar + CTA entram em cascata na chegada da logo */
+    navLinks.forEach((a,i)=>{
+      setTimeout(()=>a.classList.add('nav-item-in'), 2780 + i*80);
+    });
+    if(navCta) setTimeout(()=>navCta.classList.add('nav-item-in'), 3060);
+
+    /* 5. Revela o Hero (título, subtítulo, botões) */
+    heroItems.forEach((el,i)=>{
+      setTimeout(()=>{
+        el.classList.add('nav-item-in');
+        el.classList.add('vis');
+      }, 2960 + i*110);
+    });
+
+    /* 6. Entrega pixel-idêntica para a logo real e remove a camada de intro */
+    setTimeout(()=>{
+      logoImg.style.opacity='1';
+      document.body.classList.remove('intro-active');
+      navLinks.forEach(a=>a.classList.remove('nav-item-in'));
+      if(navCta) navCta.classList.remove('nav-item-in');
+      heroItems.forEach(el=>el.classList.remove('nav-item-in'));
+      stage.remove();
+      curtain.remove();
+    },3350);
+  }
+
+  if(logoImg.complete && logoImg.naturalWidth>0){
+    requestAnimationFrame(runIntro);
+  }else{
+    logoImg.addEventListener('load',()=>requestAnimationFrame(runIntro),{once:true});
+    logoImg.addEventListener('error',showAllNow,{once:true});
+  }
+})();
+
+/* Carregamento elegante dos vídeos gerados no Google Flow (só exibe se o arquivo existir) */
+document.querySelectorAll('video[data-flow-src]').forEach(v=>{
+  const src=v.getAttribute('data-flow-src');
+  if(!v.getAttribute('src')) v.src=src;
+  const show=()=>{v.classList.add('ready');v.play().catch(()=>{})};
+  if(v.readyState>=2){show()}
+  else{
+    v.addEventListener('loadeddata',show,{once:true});
+    v.addEventListener('canplay',show,{once:true});
+  }
+  v.addEventListener('error',()=>v.remove(),{once:true});
+});
+
+/* ANIMAÇÃO DE FLUXO DOS 3 PASSOS (01 -> 02 -> 03) */
+(function(){
+  const wrap=$('#flow-wrap'),prog=$('#flow-progress');
+  if(!wrap)return;
+  const nodes=[...wrap.querySelectorAll('.flow-node')];
+  const cards=[...wrap.querySelectorAll('.step-card')];
+  let cur=0,timer=null,paused=false,inView=false;
+
+  function setStep(idx){
+    cur=idx;
+    nodes.forEach((n,i)=>{
+      n.classList.toggle('active',i===idx);
+      n.classList.toggle('done',i<idx);
+    });
+    cards.forEach((c,i)=>c.classList.toggle('active',i===idx));
+    if(prog) prog.style.width=(idx*50)+'%';
+  }
+
+  function start(){
+    if(timer||paused||!inView||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    timer=setInterval(()=>setStep((cur+1)%3),2600);
+  }
+  function stop(){clearInterval(timer);timer=null}
+
+  wrap.addEventListener('pointerenter',()=>{paused=true;stop()});
+  wrap.addEventListener('pointerleave',()=>{paused=false;start()});
+  [...nodes,...cards].forEach(el=>{
+    const idx=Number(el.dataset.step);
+    el.addEventListener('click',()=>setStep(idx));
+    el.addEventListener('pointerenter',()=>setStep(idx));
+  });
+
+  setStep(0);
+  new IntersectionObserver(([e])=>{
+    inView=e.isIntersecting;
+    if(inView) start(); else stop();
+  },{threshold:.25}).observe(wrap);
+})();
+
+/* ANIMAÇÃO CROWD CANVAS NA SEÇÃO DE PERGUNTAS (entra dos dois lados ao chegar e sai pelos dois lados ao descer) */
+(function(){
+  const canvas=$('#faq-crowd');
+  const sec=$('#duvidas');
+  const crowdWrap=$('#faq-crowd-wrap');
+  if(!canvas||!sec||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const ctx=canvas.getContext('2d');
+  if(!ctx)return;
+
+  const ROWS=15,COLS=7;
+  const SRC='https://cdn.21st.dev/assets/localized/abdb8990a7bef8c2f5af3e45f0a3c969c4b0603fba8be92e81347de4ea4e1ed7.png';
+  const stage={width:0,height:0};
+  const allPeeps=[],available=[],crowd=[];
+  let inView=false,raf=0,last=0,loaded=false;
+  let targetPres=0,curPres=0;
+
+  const clamp01=v=>Math.min(1,Math.max(0,v));
+  const smoothstep=(a,b,v)=>{const t=clamp01((v-a)/(b-a));return t*t*(3-2*t)};
+  const rand=(a,b)=>a+Math.random()*(b-a);
+  const popRandom=arr=>arr.splice((Math.random()*arr.length)|0,1)[0];
+
+  function calcPresence(){
+    const r=sec.getBoundingClientRect();
+    const vh=window.innerHeight||800;
+    /* Entra conforme a seção sobe para a tela; sai conforme a base dela sobe saindo da tela */
+    const enter=smoothstep(vh*1.02,vh*0.24,r.top);
+    const leave=smoothstep(vh*0.14,vh*0.78,r.bottom);
+    return enter*leave;
+  }
+
+  function resetPeep(p,randomProgress){
+    const isMob=stage.width<640;
+    const depth=Math.random();
+    const sc=(isMob?.50:.64)+depth*(isMob?.16:.20);
+    p.dw=p.w*sc;
+    p.dh=p.h*sc;
+    const dir=Math.random()>.5?1:-1;
+    const offsetY=isMob
+      ? -12-125*Math.pow(1-depth,1.6)
+      : 70-235*Math.pow(1-depth,1.5);
+    const startY=stage.height-p.dh+offsetY;
+    p.startX=dir===1?-p.dw:stage.width+p.dw;
+    p.endX=dir===1?stage.width+p.dw:-p.dw;
+    p.scaleX=dir;
+    p.anchorY=startY;
+    p.dur=10/rand(.45,1.45);
+    p.elapsed=randomProgress?Math.random()*p.dur:0;
+    p.x=p.startX+(p.endX-p.startX)*(p.elapsed/p.dur);
+    p.y=startY;
+    p.stagger=Math.random()*.42;
+  }
+
+  function addPeep(randomProgress){
+    if(!available.length)return;
+    const p=popRandom(available);
+    resetPeep(p,randomProgress);
+    crowd.push(p);
+    crowd.sort((a,b)=>a.anchorY-b.anchorY);
+  }
+
+  function resize(){
+    if(!loaded)return;
+    const dpr=Math.min(devicePixelRatio||1,2);
+    stage.width=canvas.clientWidth;
+    stage.height=canvas.clientHeight;
+    canvas.width=Math.round(stage.width*dpr);
+    canvas.height=Math.round(stage.height*dpr);
+    crowd.length=0;
+    available.length=0;
+    available.push(...allPeeps);
+    const count=stage.width<640?Math.min(82,available.length):Math.min(155,available.length);
+    for(let i=0;i<count;i++) addPeep(true);
+    targetPres=curPres=calcPresence();
+    draw(0);
+  }
+
+  function draw(dt){
+    const dpr=Math.min(devicePixelRatio||1,2);
+    targetPres=calcPresence();
+    curPres+=(targetPres-curPres)*Math.min(1,dt*7.5||.14);
+    if(Math.abs(targetPres-curPres)<.002) curPres=targetPres;
+
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    if(curPres<=.004)return;
+
+    ctx.save();
+    ctx.scale(dpr,dpr);
+    const mid=stage.width*.5;
+    const maxPush=stage.width*.56;
+
+    for(let i=crowd.length-1;i>=0;i--){
+      const p=crowd[i];
+      p.elapsed+=dt;
+      if(p.elapsed>=p.dur){
+        crowd.splice(i,1);
+        available.push(p);
+        addPeep(false);
+        continue;
+      }
+      const prog=p.elapsed/p.dur;
+      p.x=p.startX+(p.endX-p.startX)*prog;
+      p.y=p.anchorY-9*(.5-.5*Math.cos((p.elapsed/.25)*Math.PI));
+    }
+
+    for(let i=0;i<crowd.length;i++){
+      const p=crowd[i];
+      const vis=smoothstep(p.stagger,p.stagger+.58,curPres);
+      if(vis<=.01)continue;
+      const cx=p.scaleX===1?p.x+p.dw*.5:p.x-p.dw*.5;
+      const side=cx<mid?-1:1;
+      const shift=(1-vis)*side*maxPush;
+      ctx.save();
+      ctx.globalAlpha=vis;
+      ctx.translate(p.x+shift,p.y);
+      ctx.scale(p.scaleX,1);
+      ctx.drawImage(p.img,p.rx,p.ry,p.w,p.h,0,0,p.dw,p.dh);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function loop(now){
+    const dt=last?Math.min(.05,(now-last)/1000):0;
+    last=now;
+    draw(dt);
+    if(inView) raf=requestAnimationFrame(loop);
+    else raf=0;
+  }
+
+  const img=new Image();
+  img.crossOrigin='anonymous';
+  img.onload=()=>{
+    const rw=img.naturalWidth/ROWS,rh=img.naturalHeight/COLS;
+    for(let copy=0;copy<2;copy++){
+      for(let i=0;i<ROWS*COLS;i++){
+        allPeeps.push({img,rx:(i%ROWS)*rw,ry:((i/ROWS)|0)*rh,w:rw,h:rh,dw:rw,dh:rh,x:0,y:0,anchorY:0,scaleX:1,startX:0,endX:0,dur:10,elapsed:0,stagger:0});
+      }
+    }
+    loaded=true;
+    if(crowdWrap) crowdWrap.classList.add('vis');
+    resize();
+    if(inView&&!raf){last=0;raf=requestAnimationFrame(loop)}
+  };
+  img.src=SRC;
+
+  window.addEventListener('resize',resize);
+  window.addEventListener('scroll',()=>{
+    targetPres=calcPresence();
+    if(inView&&loaded&&!raf){last=0;raf=requestAnimationFrame(loop)}
+  },{passive:true});
+  new IntersectionObserver(([e])=>{
+    inView=e.isIntersecting;
+    if(inView&&crowdWrap) crowdWrap.classList.add('vis');
+    if(inView&&loaded&&!raf){last=0;raf=requestAnimationFrame(loop)}
+  },{rootMargin:'220px 0px'}).observe(sec);
+})();
+
+/* ESFERA 3D INTERATIVA DO CTA FINAL (Closing Tiles Sphere + WebGL Button Light) */
+(function(){
+  const root=$('#closing-sphere'),field=$('#cs-field'),stage=$('#cs-stage'),copy=$('#cs-copy'),btn=$('#cs-btn'),cv=$('#cs-fx');
+  const modal=$('#cs-modal'),mImg=$('#cs-modal-img'),mTitle=$('#cs-modal-title'),mTag=$('#cs-modal-tag');
+  if(!root||!field||!stage||!copy)return;
+
+  /* Mini-telas do sistema CorteX em SVG de alta nitidez (sempre carregam instantaneamente) */
+  const uiTile=(svg)=>'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
+  const UI_AGENDA=uiTile(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#0B0B0F"/><rect x="18" y="18" width="364" height="264" rx="16" fill="#121218" stroke="#D4A455" stroke-opacity=".35"/><text x="38" y="54" fill="#FAFAFA" font-family="sans-serif" font-size="16" font-weight="700">Agenda CorteX · Hoje</text><rect x="296" y="36" width="68" height="24" rx="12" fill="#34D399" fill-opacity=".16"/><text x="310" y="52" fill="#34D399" font-family="sans-serif" font-size="11" font-weight="700">Ao vivo</text><rect x="38" y="76" width="154" height="48" rx="10" fill="#D4A455" fill-opacity=".16" stroke="#D4A455" stroke-opacity=".45"/><text x="52" y="98" fill="#F3D59B" font-family="monospace" font-size="11">09:00 · Rafa</text><text x="52" y="114" fill="#FAFAFA" font-family="sans-serif" font-size="12" font-weight="600">Corte + Barba · Davi</text><rect x="208" y="76" width="156" height="48" rx="10" fill="#1B1B24" stroke="#333"/><text x="222" y="98" fill="#A1A1AA" font-family="monospace" font-size="11">10:00 · Bia</text><text x="222" y="114" fill="#FAFAFA" font-family="sans-serif" font-size="12" font-weight="600">Coloração · Ana</text><rect x="38" y="138" width="154" height="48" rx="10" fill="#1B1B24" stroke="#333"/><text x="52" y="160" fill="#A1A1AA" font-family="monospace" font-size="11">11:00 · Leo</text><text x="52" y="176" fill="#FAFAFA" font-family="sans-serif" font-size="12" font-weight="600">Degradê · Caio</text><rect x="208" y="138" width="156" height="48" rx="10" fill="#D4A455"/><text x="222" y="160" fill="#140E04" font-family="monospace" font-size="11" font-weight="700">14:00 · Confirmado</text><text x="222" y="176" fill="#140E04" font-family="sans-serif" font-size="12" font-weight="700">Escova · Marina</text><rect x="38" y="204" width="326" height="54" rx="12" fill="#09090D" stroke="#262632"/><text x="56" y="228" fill="#34D399" font-family="sans-serif" font-size="12" font-weight="700">✓ 18 agendamentos confirmados hoje</text><text x="56" y="246" fill="#A1A1AA" font-family="sans-serif" font-size="11">Zero furos na agenda com lembrete WhatsApp</text></svg>`);
+  const UI_FINANCE=uiTile(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#D4A455" stop-opacity=".45"/><stop offset="100%" stop-color="#D4A455" stop-opacity="0"/></linearGradient></defs><rect width="400" height="300" fill="#0B0B0F"/><rect x="18" y="18" width="364" height="264" rx="16" fill="#121218" stroke="#D4A455" stroke-opacity=".35"/><text x="38" y="52" fill="#A1A1AA" font-family="sans-serif" font-size="12">Faturamento Mensal · CorteX</text><text x="38" y="88" fill="#FAFAFA" font-family="monospace" font-size="28" font-weight="700">R$ 28.450,00</text><rect x="286" y="64" width="76" height="26" rx="13" fill="#34D399" fill-opacity=".16"/><text x="301" y="81" fill="#34D399" font-family="monospace" font-size="12" font-weight="700">+34,2%</text><path d="M38,236 C90,224 126,204 172,196 C218,188 256,154 300,142 C330,134 348,122 362,112 L362,256 L38,256 Z" fill="url(#g)"/><path d="M38,236 C90,224 126,204 172,196 C218,188 256,154 300,142 C330,134 348,122 362,112" fill="none" stroke="#F3D59B" stroke-width="3.5" stroke-linecap="round"/><circle cx="362" cy="112" r="5.5" fill="#F3D59B"/></svg>`);
+  const UI_WHATSAPP=uiTile(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#0B0B0F"/><rect x="18" y="18" width="364" height="264" rx="16" fill="#121218" stroke="#34D399" stroke-opacity=".3"/><text x="38" y="54" fill="#34D399" font-family="sans-serif" font-size="14" font-weight="700">● Lembrete Automático · WhatsApp</text><rect x="38" y="76" width="280" height="72" rx="14" fill="#1C1C26"/><text x="54" y="102" fill="#FAFAFA" font-family="sans-serif" font-size="13">Olá, Lucas! Seu corte com Rafa é</text><text x="54" y="122" fill="#F3D59B" font-family="sans-serif" font-size="13" font-weight="700">amanhã às 10:30. Podemos confirmar?</text><rect x="148" y="166" width="214" height="46" rx="14" fill="#34D399" fill-opacity=".18" stroke="#34D399" stroke-opacity=".4"/><text x="166" y="194" fill="#D1FAE5" font-family="sans-serif" font-size="13" font-weight="700">Confirmado! Estarei aí ✓✓</text><text x="38" y="252" fill="#A1A1AA" font-family="monospace" font-size="11">-78% de faltas no primeiro mês</text></svg>`);
+  const UI_COMISSOES=uiTile(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300"><rect width="400" height="300" fill="#0B0B0F"/><rect x="18" y="18" width="364" height="264" rx="16" fill="#121218" stroke="#D4A455" stroke-opacity=".35"/><text x="38" y="54" fill="#FAFAFA" font-family="sans-serif" font-size="16" font-weight="700">Comissões da Equipe</text><text x="38" y="96" fill="#E4E4E7" font-family="sans-serif" font-size="13" font-weight="600">Rafa · 50%</text><text x="292" y="96" fill="#F3D59B" font-family="monospace" font-size="13" font-weight="700">R$ 3.420</text><rect x="38" y="108" width="324" height="10" rx="5" fill="#23232E"/><rect x="38" y="108" width="278" height="10" rx="5" fill="#D4A455"/><text x="38" y="156" fill="#E4E4E7" font-family="sans-serif" font-size="13" font-weight="600">Bia · 45%</text><text x="292" y="156" fill="#F3D59B" font-family="monospace" font-size="13" font-weight="700">R$ 2.890</text><rect x="38" y="168" width="324" height="10" rx="5" fill="#23232E"/><rect x="38" y="168" width="234" height="10" rx="5" fill="#F3D59B"/><text x="38" y="216" fill="#E4E4E7" font-family="sans-serif" font-size="13" font-weight="600">Leo · 50%</text><text x="292" y="216" fill="#F3D59B" font-family="monospace" font-size="13" font-weight="700">R$ 2.150</text><rect x="38" y="228" width="324" height="10" rx="5" fill="#23232E"/><rect x="38" y="228" width="186" height="10" rx="5" fill="#9E732F"/></svg>`);
+
+  /* Mix de fotos reais de barbearias/salões + telas do sistema CorteX (edite aqui quando quiser!) */
+  const SPHERE_TILES=[
+    {src:'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=640&q=75',title:'Barbearia Premium',tag:'Agenda 24h · CorteX'},
+    {src:UI_AGENDA,title:'Agenda Online em Tempo Real',tag:'Sistema CorteX'},
+    {src:'https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=640&q=75',title:'Salão de Beleza & Studio',tag:'Gestão Completa'},
+    {src:'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=640&q=75',title:'Corte & Barba de Precisão',tag:'Zero Faltas'},
+    {src:UI_WHATSAPP,title:'Confirmação Automática no WhatsApp',tag:'Sistema CorteX'},
+    {src:'https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=640&q=75',title:'Escova & Finalização',tag:'Link na Bio'},
+    {src:'https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=640&q=75',title:'Experiência de Alto Padrão',tag:'Barbearia Clube'},
+    {src:UI_FINANCE,title:'Relatórios de Faturamento',tag:'Sistema CorteX'},
+    {src:'https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=640&q=75',title:'Coloração & Mechas',tag:'Equipe Sincronizada'},
+    {src:'https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=640&q=75',title:'Degradê & Acabamento',tag:'Agendamento em 15s'},
+    {src:UI_COMISSOES,title:'Fechamento Automático de Comissões',tag:'Sistema CorteX'},
+    {src:'https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=640&q=75',title:'Ambiente Sofisticado',tag:'Salão & Clínica'},
+    {src:'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=640&q=75',title:'Barbeiro Especialista',tag:'Agenda Lotada'},
+    {src:'https://images.unsplash.com/photo-1559599101-f09722fb4948?auto=format&fit=crop&w=640&q=75',title:'Cuidado & Estética',tag:'Clientes Recorrentes'}
+  ];
+
+  const RAD=Math.PI/180,TAU=Math.PI*2;
+  const clamp=(a,v,b)=>Math.min(b,Math.max(a,v));
+  const smooth=(a,b,v)=>{const t=clamp(0,(v-a)/(b-a),1);return t*t*(3-2*t)};
+
+  function buildLayout(W,H,safe,rows,fov,fill,nImg){
+    const F=Math.max(W,H*1.2,560)/2/Math.tan(clamp(25,fov,65)*RAD);
+    const span=2*Math.atan(Math.sqrt(W*H)/2/F);
+    const l=clamp(.7,Math.sqrt(W*H)/1138,1);
+    const d=(span/clamp(2,rows*l,16))*1.06;
+    const c=clamp(.4,fill,.9);
+    const u=(safe.y1-safe.y0)/2;
+    const p=Math.max(8,H/2-u);
+    const big=F*d*c>.75*p;
+    const m=big?Math.max(d,Math.atan((u+p/2)/F)):d;
+    const h=big?Math.min(.6*p,F*m*c):F*m*c;
+    const w=(h*4)/3;
+    const I=Math.min(Math.floor((72*RAD)/m),Math.max(1,Math.ceil((Math.atan((H/2+Math.abs(safe.y0+safe.y1)/2)/F)+h/F/2)/m-1e-9)-1));
+    const B=Math.cos(Math.min(I*m+h/F/2,Math.PI/2-.01));
+    const D=2*Math.max(1,Math.floor((Math.PI*B)/((m*4)/3)));
+    const j=TAU/D;
+    const lat=[],lon=[],img=[];
+    for(let V=-I;V<=I;V++)for(let L=V&1;L<D;L+=2){lat.push(V*m);lon.push(L*j);img.push((((L>>1)+(V+I)*5)%nImg+nImg)%nImg)}
+    return{F,w,h,W,H,safe,lat,lon,img};
+  }
+
+  function wash(o,lat,lon){
+    const{F,w,h,W,H,safe}=o;
+    const cl=Math.cos(lat),sl=Math.sin(lat),co=Math.cos(lon),so=Math.sin(lon);
+    const ctr=[F*cl*so,F*sl,F*cl*co],ex=[co,0,-so],ey=[-sl*so,cl,-sl*co];
+    const xs=[],ys=[];
+    for(const[a,b]of[[-1,1],[1,1],[1,-1],[-1,-1]]){
+      const z=ctr[2]+(a*w*ex[2]+b*h*ey[2])/2;
+      if(z<.15*F)return 1;
+      xs.push((F*(ctr[0]+(a*w*ex[0]+b*h*ey[0])/2))/z);
+      ys.push((-F*(ctr[1]+(a*w*ex[1]+b*h*ey[1])/2))/z);
+    }
+    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    if(x0>W/2||x1<-W/2||y0>H/2||y1<-H/2)return 1;
+    const A=cl*co,mx=(F*cl*so)/A,my=(-F*sl)/A,k=1.08;
+    const bx0=mx+(x0-mx)*k,bx1=mx+(x1-mx)*k,by0=my+(y0-my)*k,by1=my+(y1-my)*k;
+    const ft=Math.max(
+      smooth(0,1.5*w,Math.max(safe.x0-2-bx1,bx0-safe.x1-2)),
+      smooth(0,.15*h,Math.max(safe.y0-2-by1,by0-safe.y1-2))
+    );
+    const X=.34*smooth(.7,1.3,Math.hypot(mx/(W/2),my/(H/2)));
+    const facing=cl*co-(w*Math.abs(so)+h*Math.abs(sl*co))/2/F;
+    return 1-(1-X)*ft*smooth(.15,.32,facing);
+  }
+
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let lay=null,tileEls=[],focusIdx=-1,hot=false,inView=false;
+  let t=0,drag=0,vel=0,push=0,rate=1,last=performance.now(),raf=0,down=null;
+
+  function rebuild(){
+    const r=root.getBoundingClientRect(),c=copy.getBoundingClientRect();
+    if(!r.width||!r.height)return;
+    const cx=r.left+r.width/2,cy=r.top+r.height/2;
+    const mg=r.width<768?10:16;
+    const safe={x0:c.left-cx-mg,y0:c.top-cy-mg,x1:c.right-cx+mg,y1:c.bottom-cy+mg};
+    lay=buildLayout(r.width,r.height,safe,10,47,.9,SPHERE_TILES.length);
+    field.style.perspective=lay.F+'px';
+    stage.innerHTML='';
+    tileEls=lay.lat.map((_,i)=>{
+      const tile=SPHERE_TILES[lay.img[i]];
+      const d=document.createElement('div');
+      d.className='ct-tile';
+      d.dataset.tile=i;
+      d.style.width=lay.w+'px';
+      d.style.height=lay.h+'px';
+      d.style.left=(-lay.w/2)+'px';
+      d.style.top=(-lay.h/2)+'px';
+      d.style.visibility='hidden';
+      const im=document.createElement('img');
+      im.src=tile.src;
+      im.alt='';
+      im.draggable=false;
+      im.decoding='async';
+      d.appendChild(im);
+      stage.appendChild(d);
+      return d;
+    });
+    field.classList.add('ready');
+    renderFrame(performance.now());
+  }
+  rebuild();
+
+  function renderFrame(now){
+    if(!lay)return;
+    const dt=Math.min(.034,(now-last)/1000);
+    last=now;
+    const target=hot?2.6:1;
+    rate+=(target-rate)*(1-Math.exp(-dt/(target>rate?.23:1.17)));
+    if(!reduce&&focusIdx<0) t+=dt*1.25*rate;
+    if(!down){
+      vel=reduce?0:(vel+push)*.972;
+      push*=.965;
+      drag+=vel*dt*60;
+    }
+    for(let i=0;i<lay.lat.length;i++){
+      const el=tileEls[i];
+      if(!el)continue;
+      let lon=(lay.lon[i]+4*RAD*t+drag)%TAU;
+      if(lon<0)lon+=TAU;
+      if(lon>Math.PI)lon-=TAU;
+      const lat=lay.lat[i];
+      const wsh=Math.abs(lon)>1.45?1:wash(lay,lat,lon);
+      if(wsh>=.995){
+        if(el.style.visibility!=='hidden') el.style.visibility='hidden';
+        continue;
+      }
+      el.style.visibility='visible';
+      el.style.opacity=(1-wsh).toFixed(3);
+      el.style.pointerEvents=wsh>.6?'none':'auto';
+      el.style.transform=`translateZ(${lay.F}px) rotateY(${-lon}rad) rotateX(${-lat}rad) translateZ(${-lay.F}px)`;
+    }
+    if(inView) raf=requestAnimationFrame(renderFrame);
+    else raf=0;
+  }
+
+  function openModal(idx){
+    if(!lay)return;
+    focusIdx=idx;
+    const tile=SPHERE_TILES[lay.img[idx]];
+    mImg.src=tile.src;
+    mImg.alt=tile.title||'CorteX';
+    mTitle.textContent=tile.title||'';
+    mTag.textContent=tile.tag||'';
+    modal.classList.add('open');
+    copy.style.opacity='0';
+    copy.style.pointerEvents='none';
+  }
+  function closeModal(){
+    focusIdx=-1;
+    modal.classList.remove('open');
+    copy.style.opacity='1';
+    copy.style.pointerEvents='';
+  }
+  modal.addEventListener('click',closeModal);
+  window.addEventListener('keydown',e=>{if(e.key==='Escape'&&focusIdx>=0)closeModal()});
+
+  field.addEventListener('pointerdown',e=>{
+    if(e.button!==0)return;
+    down={x:e.clientX,id:e.pointerId,moved:false};
+    vel=push=0;
+  });
+  window.addEventListener('pointermove',e=>{
+    if(!down||e.pointerId!==down.id||!lay)return;
+    const dx=e.clientX-down.x;
+    if(!down.moved&&Math.abs(dx)<4)return;
+    if(!down.moved){
+      down.moved=true;
+      field.setPointerCapture(e.pointerId);
+      field.style.cursor='grabbing';
+    }
+    down.x=e.clientX;
+    drag+=dx/lay.F;
+    push+=((dx/lay.F)*.24-push)*.36;
+  });
+  const endDrag=e=>{
+    if(!down||e.pointerId!==down.id)return;
+    const moved=down.moved;
+    down=null;
+    field.style.cursor='';
+    if(field.hasPointerCapture(e.pointerId)) field.releasePointerCapture(e.pointerId);
+    if(!moved){
+      const hit=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-tile]');
+      if(hit&&field.contains(hit)) openModal(Number(hit.dataset.tile));
+    }
+  };
+  window.addEventListener('pointerup',endDrag);
+  window.addEventListener('pointercancel',endDrag);
+
+  const ro=new ResizeObserver(rebuild);
+  ro.observe(root);
+  ro.observe(copy);
+  const visIO=new IntersectionObserver(([e])=>{
+    inView=e.isIntersecting;
+    if(inView&&!raf){last=performance.now();raf=requestAnimationFrame(renderFrame)}
+  },{rootMargin:'160px 0px'});
+  visIO.observe(root);
+
+  /* WebGL Hover Light no botão central (paleta Champagne Gold CorteX) */
+  if(btn&&cv){
+    const enter=()=>{hot=true},leave=()=>{hot=false};
+    btn.addEventListener('pointerenter',enter);
+    btn.addEventListener('pointerleave',leave);
+    btn.addEventListener('focus',enter);
+    btn.addEventListener('blur',leave);
+    if(!reduce&&matchMedia('(hover: hover)').matches){
+      const gl=cv.getContext('webgl',{antialias:false,depth:false,alpha:false});
+      if(gl){
+        const FX={colors:['#fff7e6','#f3d59b','#d4a455','#ffffff'],speed:1,boost:3.6,scale:.4,intensity:1,rim:1,lens:1.4,follow:8,fill:.6};
+        const SH=`precision mediump float;
+uniform vec2 R,Q,E;uniform vec3 A,B,C,D;uniform float T,H,K,M,P,S,I,Z,W,L,O,X;
+float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float fb(vec2 p){return .5*n(p)+.25*n(p*2.)+.125*n(p*4.)+.0625*n(p*8.);}
+void main(){
+float a=R.x/R.y,t=T,r=O;
+vec2 u=gl_FragCoord.xy/R,p=(2.*gl_FragCoord.xy-R)/R.y,d=abs(p)-vec2(a-r,1.-r);
+float e=clamp(r-length(max(d,0.))-min(max(d.x,d.y),0.),0.,1.);
+vec2 q=p*S;
+for(float j=2.;j<5.;j++)q+=.6*sin(q.yx*j*2.5+t*vec2(1.,-.7)+j*vec2(1.7,2.9))/j;
+float v0=.5+.5*sin(length(q)*2.4-t*.4);
+vec2 w=u*vec2(2.,1.)*2.;
+float n1=fb(w+t*.5),n2=fb(w+n1+vec2(t,t*1.2)*.5),b=smoothstep(.2,1.,u.x);
+float e2=abs(e-X),fo=X>0.?smoothstep(0.,X,e):1.;
+float rim=smoothstep((mix(.15,.35,n2)*mix(1.,1.4,H)+K*.15)*W,0.,e2)*mix(.6,1.5,b)*fo;
+float sp=smoothstep(.03,0.,abs(e-X-.12+n1*.08))*mix(.5,2.,b)*W;
+float l=smoothstep(L,0.,length(p-Q)),k=smoothstep(L*2.5,0.,length(p-Q));
+vec3 c=mix(mix(A,B,smoothstep(.65,0.,u.y)),C,smoothstep(.15,.95,v0)*l*I*mix(.6,1.,H))-(A-C)*rim*(.15+.6*k)+D*sp*.2*k;
+c+=C*K*exp(-length(u-.5)*6.)*.6;
+gl_FragColor=vec4(c,1.);}`;
+        const mk=(tp,src)=>{const x=gl.createShader(tp);gl.shaderSource(x,src);gl.compileShader(x);return x};
+        const prog=gl.createProgram();
+        gl.attachShader(prog,mk(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'));
+        gl.attachShader(prog,mk(gl.FRAGMENT_SHADER,SH));
+        gl.linkProgram(prog);
+        if(gl.getProgramParameter(prog,gl.LINK_STATUS)){
+          gl.useProgram(prog);
+          gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+          gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+          gl.enableVertexAttribArray(0);
+          gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+          const U={};
+          for(const ch of 'RQEABCDTHKMPSIZWLOX') U[ch]=gl.getUniformLocation(prog,ch);
+          const cols=FX.colors.map(h=>[0,2,4].map(i=>parseInt(h.slice(1+i,3+i),16)/255));
+          const s={t:Math.random()*20,h:0,k:0,p:0,x:0,y:0,tx:0,ty:0,ex:0,ey:0};
+          const at=e=>{const r=btn.getBoundingClientRect();return[((e.clientX-r.left)/r.height)*2-r.width/r.height,1-((e.clientY-r.top)/r.height)*2]};
+          btn.addEventListener('pointerenter',e=>{[s.tx,s.ty]=at(e);if(s.p<.01)[s.ex,s.ey]=at(e)});
+          btn.addEventListener('pointermove',e=>{[s.tx,s.ty]=at(e)});
+          btn.addEventListener('pointerdown',()=>{s.k=1});
+          let bRaf=0,bLast=0,bOn=false;
+          const bFrame=now=>{
+            const o=bLast?Math.min((now-bLast)/1000,.05):0;bLast=now;
+            const dpr=Math.min(devicePixelRatio||1,2);
+            const w=Math.round(btn.clientWidth*dpr),h=Math.round(btn.clientHeight*dpr);
+            if(w&&h){
+              const isHot=btn.matches(':hover, :focus-visible')?1:0;
+              s.h+=(isHot-s.h)*(1-Math.exp(-o*8));
+              s.k*=Math.exp(-o*4);
+              s.t+=o*FX.speed*(1+(FX.boost-1)*s.h);
+              if(!btn.matches(':hover')){
+                s.tx=isHot?0:Math.sin(s.t*.6)*(w/h-1)*.8;
+                s.ty=isHot?0:Math.cos(s.t*.45)*.35;
+                if(isHot&&s.p<.01)s.ex=s.ey=0;
+              }
+              const f=1-Math.exp(-o*FX.follow);
+              s.x+=(s.tx-s.x)*f;s.y+=(s.ty-s.y)*f;
+              s.p=Math.min(1,Math.max(0,s.p+(isHot?o:-o*1.6)/FX.fill));
+              if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}
+              gl.viewport(0,0,w,h);
+              gl.uniform2f(U.R,w,h);gl.uniform2f(U.Q,s.x,s.y);gl.uniform2f(U.E,s.ex,s.ey);
+              'ABCD'.split('').forEach((c,m)=>gl.uniform3f(U[c],cols[m][0],cols[m][1],cols[m][2]));
+              const vals=[s.t,s.h,s.k,3,s.p*s.p*(3-2*s.p),FX.scale,FX.intensity,0,FX.rim,FX.lens,1,0];
+              [...'THKMPSIZWLOX'].forEach((c,m)=>gl.uniform1f(U[c],vals[m]));
+              gl.drawArrays(gl.TRIANGLES,0,3);
+              btn.classList.add('is-gl');
+            }
+            bRaf=bOn?requestAnimationFrame(bFrame):0;
+          };
+          new IntersectionObserver(([e])=>{
+            bOn=e.isIntersecting;
+            if(bOn&&!bRaf){bLast=0;bRaf=requestAnimationFrame(bFrame)}
+          }).observe(btn);
+        }
+      }
+    }
+  }
+})();
+</script>
+</body>
+</html>
